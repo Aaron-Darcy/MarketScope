@@ -4,6 +4,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ## [Unreleased]
 
+### Changed
+
+- Milestone 4 is closed (decision 0047). The site deployed to GitHub Pages from `main` on
+  4 November and the README links to it. The bank explorer's filing history moves to
+  Milestone 5, which builds the filing records it reads.
+
 ### Fixed
 
 - Three Milestone 3 scripts read their rows without an order, so a rerun on an unchanged
