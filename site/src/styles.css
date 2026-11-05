@@ -1152,6 +1152,7 @@ a.card:hover {
 
 .sample-figures {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
