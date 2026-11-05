@@ -15,10 +15,10 @@ project measures deposit beta for US bank holding companies directly from XBRL f
 data, calibrates it over the 2015–2019 tightening cycle, and tests whether the resulting
 cross-bank ordering holds during the far faster 2022–2023 cycle.
 
-**Status: Milestone 4, the site.** Milestone 3 closed on 30 October 2026. The site's four
-Milestone 4 pages are built in `site/` (overview, bank explorer, cross-bank comparison and
-the persistence case study) and read every figure from the warehouse through a committed
-export; the milestone closes when the site deploys publicly. Cost of deposits is
+**Status: Milestone 5, filing behaviour and data health.** Milestone 4 closed on 5 November
+2026: the site is live at <https://aaron-darcy.github.io/MarketScope/>, with an overview, a
+bank explorer, the cross-bank comparison and the persistence case study, each reading every
+figure from the warehouse through a committed export. Cost of deposits is
 resolved for 3,066 bank-quarters across the largest fifty deposit-taking US filers and
 one pinned terminal filer, each at a stated comparability tier,
 and `fct_deposit_beta` carries a tiered beta for every member in both study cycles, with a
