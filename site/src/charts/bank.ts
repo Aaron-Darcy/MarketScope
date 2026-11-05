@@ -10,7 +10,7 @@ import {
   type PolicyPoint,
 } from '../data/model';
 import { baseOption, tooltipBase, itemTooltip, tooltipHtml, valueX, valueY } from './base';
-import { cycleAreas, quarterAxis, type Built } from './shared';
+import { cycleAreas, quarterAxis, withNarrow, type Built } from './shared';
 import type { ChartTheme } from './theme';
 
 function byQuarter<T>(rows: readonly T[], key: (row: T) => string): Map<string, T> {
@@ -38,124 +38,133 @@ export function costAgainstPolicy(
   const startIndex = first ? Math.max(0, quarters.indexOf(first) - 2) : 0;
 
   return {
-    option: {
-      ...baseOption(theme),
-      grid: { left: 52, right: 20, top: 40, bottom: 96 },
-      legend: {
-        top: 0,
-        left: 0,
-        itemWidth: 14,
-        itemHeight: 8,
-        textStyle: { color: theme.secondary, fontSize: 12 },
-        data: [
-          { name: 'From its SEC filings', icon: 'roundRect' },
-          { name: 'From its Call Reports', icon: 'roundRect' },
-          { name: 'Federal funds rate', icon: 'roundRect' },
-          { name: 'Middle half of all banks', icon: 'rect' },
+    option: withNarrow(
+      {
+        ...baseOption(theme),
+        grid: { left: 52, right: 20, top: 40, bottom: 96 },
+        legend: {
+          top: 0,
+          left: 0,
+          itemWidth: 14,
+          itemHeight: 8,
+          textStyle: { color: theme.secondary, fontSize: 12 },
+          data: [
+            { name: 'From its SEC filings', icon: 'roundRect' },
+            { name: 'From its Call Reports', icon: 'roundRect' },
+            { name: 'Federal funds rate', icon: 'roundRect' },
+            { name: 'Middle half of all banks', icon: 'rect' },
+          ],
+        },
+        tooltip: {
+          ...tooltipBase(theme),
+          trigger: 'axis',
+          axisPointer: { type: 'line', lineStyle: { color: theme.axis } },
+          formatter: itemTooltip((_s, i) => {
+            const quarter = quarters[i];
+            if (quarter === undefined) return null;
+            const q = own.get(quarter);
+            const p = peers.get(quarter);
+            return tooltipHtml(quarterLabel(quarter), [
+              {
+                label: 'from its SEC filings',
+                value: percent(q?.cost_of_deposits ?? null, 2),
+                color: theme.blue,
+              },
+              {
+                label: 'from its Call Reports',
+                value: percent(q?.regulatory_cost_of_deposits ?? null, 2),
+                color: theme.orange,
+              },
+              {
+                label: 'federal funds rate',
+                value: percent(rates.get(quarter)?.rate ?? null, 2),
+                color: theme.secondary,
+              },
+              {
+                label: 'middle half of all banks',
+                value: p ? `${percent(p.low, 2)} to ${percent(p.high, 2)}` : '–',
+              },
+            ]);
+          }),
+        },
+        xAxis: quarterAxis(theme, quarters),
+        yAxis: valueY(theme, { percent: true }),
+        dataZoom: [
+          { type: 'inside', startValue: startIndex },
+          {
+            type: 'slider',
+            startValue: startIndex,
+            height: 28,
+            bottom: 24,
+            borderColor: theme.grid,
+            fillerColor: theme.wash,
+            handleStyle: { color: theme.surface, borderColor: theme.axis },
+            dataBackground: { lineStyle: { color: theme.axis }, areaStyle: { color: theme.grid } },
+            textStyle: { color: theme.muted },
+            labelFormatter: (_value: number, text: string) => quarterLabel(text),
+          },
+        ],
+        series: [
+          {
+            name: 'Band floor',
+            type: 'line',
+            stack: 'band',
+            data: quarters.map((q) => peers.get(q)?.low ?? null),
+            symbol: 'none',
+            lineStyle: { opacity: 0 },
+            silent: true,
+            tooltip: { show: false },
+          },
+          {
+            name: 'Middle half of all banks',
+            type: 'line',
+            stack: 'band',
+            data: quarters.map((q) => {
+              const p = peers.get(q);
+              return p ? p.high - p.low : null;
+            }),
+            symbol: 'none',
+            lineStyle: { opacity: 0 },
+            areaStyle: { color: theme.wash },
+            itemStyle: { color: theme.wash },
+            silent: true,
+            markArea: cycleAreas(theme, cycles),
+          },
+          {
+            name: 'Federal funds rate',
+            type: 'line',
+            data: quarters.map((q) => rates.get(q)?.rate ?? null),
+            symbol: 'none',
+            lineStyle: { color: theme.grey, width: 2 },
+            itemStyle: { color: theme.grey },
+          },
+          {
+            name: 'From its Call Reports',
+            type: 'line',
+            data: quarters.map((q) => own.get(q)?.regulatory_cost_of_deposits ?? null),
+            symbol: 'none',
+            lineStyle: { color: theme.orange, width: 2 },
+            itemStyle: { color: theme.orange },
+          },
+          {
+            name: 'From its SEC filings',
+            type: 'line',
+            data: quarters.map((q) => own.get(q)?.cost_of_deposits ?? null),
+            symbol: 'none',
+            lineStyle: { color: theme.blue, width: 2.5 },
+            itemStyle: { color: theme.blue },
+            z: 3,
+          },
         ],
       },
-      tooltip: {
-        ...tooltipBase(theme),
-        trigger: 'axis',
-        axisPointer: { type: 'line', lineStyle: { color: theme.axis } },
-        formatter: itemTooltip((_s, i) => {
-          const quarter = quarters[i];
-          if (quarter === undefined) return null;
-          const q = own.get(quarter);
-          const p = peers.get(quarter);
-          return tooltipHtml(quarterLabel(quarter), [
-            {
-              label: 'from its SEC filings',
-              value: percent(q?.cost_of_deposits ?? null, 2),
-              color: theme.blue,
-            },
-            {
-              label: 'from its Call Reports',
-              value: percent(q?.regulatory_cost_of_deposits ?? null, 2),
-              color: theme.orange,
-            },
-            {
-              label: 'federal funds rate',
-              value: percent(rates.get(quarter)?.rate ?? null, 2),
-              color: theme.secondary,
-            },
-            {
-              label: 'middle half of all banks',
-              value: p ? `${percent(p.low, 2)} to ${percent(p.high, 2)}` : '–',
-            },
-          ]);
-        }),
+      {
+        // The legend wraps to two lines on a phone, and the cycle names would run into each
+        // other across a plot a third as wide.
+        grid: { left: 40, right: 12, top: 60 },
+        legend: { itemGap: 8, textStyle: { fontSize: 11 } },
+        series: [{}, { markArea: cycleAreas(theme, cycles, true) }],
       },
-      xAxis: quarterAxis(theme, quarters),
-      yAxis: valueY(theme, { percent: true }),
-      dataZoom: [
-        { type: 'inside', startValue: startIndex },
-        {
-          type: 'slider',
-          startValue: startIndex,
-          height: 28,
-          bottom: 24,
-          borderColor: theme.grid,
-          fillerColor: theme.wash,
-          handleStyle: { color: theme.surface, borderColor: theme.axis },
-          dataBackground: { lineStyle: { color: theme.axis }, areaStyle: { color: theme.grid } },
-          textStyle: { color: theme.muted },
-          labelFormatter: (_value: number, text: string) => quarterLabel(text),
-        },
-      ],
-      series: [
-        {
-          name: 'Band floor',
-          type: 'line',
-          stack: 'band',
-          data: quarters.map((q) => peers.get(q)?.low ?? null),
-          symbol: 'none',
-          lineStyle: { opacity: 0 },
-          silent: true,
-          tooltip: { show: false },
-        },
-        {
-          name: 'Middle half of all banks',
-          type: 'line',
-          stack: 'band',
-          data: quarters.map((q) => {
-            const p = peers.get(q);
-            return p ? p.high - p.low : null;
-          }),
-          symbol: 'none',
-          lineStyle: { opacity: 0 },
-          areaStyle: { color: theme.wash },
-          itemStyle: { color: theme.wash },
-          silent: true,
-          markArea: cycleAreas(theme, cycles),
-        },
-        {
-          name: 'Federal funds rate',
-          type: 'line',
-          data: quarters.map((q) => rates.get(q)?.rate ?? null),
-          symbol: 'none',
-          lineStyle: { color: theme.grey, width: 2 },
-          itemStyle: { color: theme.grey },
-        },
-        {
-          name: 'From its Call Reports',
-          type: 'line',
-          data: quarters.map((q) => own.get(q)?.regulatory_cost_of_deposits ?? null),
-          symbol: 'none',
-          lineStyle: { color: theme.orange, width: 2 },
-          itemStyle: { color: theme.orange },
-        },
-        {
-          name: 'From its SEC filings',
-          type: 'line',
-          data: quarters.map((q) => own.get(q)?.cost_of_deposits ?? null),
-          symbol: 'none',
-          lineStyle: { color: theme.blue, width: 2.5 },
-          itemStyle: { color: theme.blue },
-          z: 3,
-        },
-      ],
-    },
+    ),
   };
 }
 
