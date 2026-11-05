@@ -446,7 +446,7 @@ search and filter (decision 0046).
 | 1 | Hardened ingestion, DuckDB load, staging models | Full universe ingests reproducibly. **Passed:** 51 members, 1.81m facts, four staging models, 21 tests green |
 | 2 | Harmonisation, bank-quarter panel, restatement precedence, entity events, beta | `fct_deposit_beta` populated with tiers. **Passed:** 102 rows for 51 members across both cycles, 89 betas, each carrying both endpoint tiers and a flag for material entity events; 3,066 bank-quarters resolved; 48,206 revisions and 53 verified entity events recorded; 100 dbt tests, 2 warning by design. Bank-quarter event flags move to `fct_bank_quarter` at Milestone 4 (decision 0033) |
 | 3 | Cycles, rank persistence, survivorship sensitivity, regulatory validation | Headline figure exists and is defensible. **Passed:** Spearman +0.590 across 22 filers, p 0.002, on the plan pre-registered in 6.1; robustness variants +0.534 to +0.629; +0.640 with SVB, First Republic and Signature; tag mapping within 1.1bp of Call Reports at the median; endpoint averaging 0.6bp at the median, headline +0.617 on reported averages (decision 0041) |
-| 4 | Site: overview, bank explorer, comparison, primary case study; `fct_bank_quarter` with entity event flags | Deploys publicly |
+| 4 | Site: overview, bank explorer, comparison, primary case study; `fct_bank_quarter` with entity event flags | Deploys publicly. **Passed:** deployed to GitHub Pages on 4 November 2026 from `main`, four pages reading the committed export; the bank explorer's filing history moves to Milestone 5 (decision 0047) |
 | 5 | Filing behaviour case study, data health page, dbt tests and docs | Tests green, coverage published |
 | 6 | Methodology, README, scheduled refresh | Unattended refresh runs green |
 
@@ -511,6 +511,7 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-11-05 | Milestone 4 closed: the site deploys publicly from `main`. The bank explorer's filing history moves to Milestone 5 with the filing records it reads. See decision 0047. |
 | 2026-11-04 | Section 8 records that the site is a static React application reading the export in the browser, replacing Evidence 40; section 7 follows, and the custom frontend leaves the deferred list in section 10. See decision 0046. |
 | 2026-11-03 | Section 8 records that the site is built on Evidence 40.1.8, pinned, rather than on Evidence Core, which does not build static sites. See decision 0045. |
 | 2026-11-02 | Section 7.1 records that the site builds from a committed Parquet export of the tables it reads rather than from the warehouse. See decision 0044. |
