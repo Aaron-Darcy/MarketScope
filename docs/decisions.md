@@ -1967,3 +1967,39 @@ export. The pages render only with JavaScript. A deep link is answered with HTTP
 404 before the app draws it: browsers show the page, but a crawler may treat bank pages as
 missing. The script is about 370 kilobytes compressed, most of it ECharts and React.
 Specification 10's deferred custom frontend is taken up by this entry.
+
+---
+
+## 0047 — Close Milestone 4
+
+**Date** 2026-11-05
+**Status** Accepted
+
+**Context.** Milestone 4 exits when the site deploys publicly. The merge of the React site
+to `main` on 4 November ran the site workflow, which checked, built and deployed it to
+GitHub Pages at `https://aaron-darcy.github.io/MarketScope/`; the CI workflow on the same
+commit passed. The four pages the milestone names are live and read every figure from the
+committed export (0044, 0046): the overview, the bank explorer with a page per member, the
+cross-bank comparison and the persistence case study. `fct_bank_quarter` carries the
+bank-quarter event flags 0033 moved to this milestone.
+
+Specification 8 asks two things of the bank explorer that are not on it. Its filing history
+needs the filing records, which nothing exports yet. Its supporting fundamentals beyond
+deposits and their cost have no table at all.
+
+**Decision.** Milestone 4 is closed. Carried, not finished:
+
+- the bank explorer's filing history, which comes with Milestone 5's filing-behaviour work,
+  since both read the same filings;
+- supporting fundamentals other than the deposit base, left until a page needs a figure
+  the panel does not already resolve;
+- the site at phone widths, which was built for and screenshotted at a desktop width only;
+- the methodology page, which links to `docs/methodology.md` on GitHub until Milestone 6.
+
+**Alternatives.** Hold the milestone until the filing history is on the bank pages. It
+would mean building the filing tables for one page now and again for the case study, or
+building Milestone 5's tables early under Milestone 4's name.
+
+**Consequences.** Milestone 5 can start: the filing-behaviour case study, the data health
+page, and the dbt tests and documentation. Its first table is the filing record both its
+case study and the bank explorer read.
