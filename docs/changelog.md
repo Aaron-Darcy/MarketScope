@@ -4,6 +4,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ## [Unreleased]
 
+### Added
+
+- `stg_sec__filings`: one row per 10-K or 10-Q, amendment of one, or Form 12b-25 notice
+  that one will be late, filed by a member, with its role and the days from the period's
+  end to filing. 6,161 filings from 1994. The first table of Milestone 5's filing-behaviour
+  study, and the source of the bank explorer's filing history.
+
 ### Fixed
 
 - On a phone, the bank page's cost chart drew every year label on top of the next, its
