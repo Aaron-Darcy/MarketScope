@@ -2,7 +2,7 @@ import type { HeatmapSeriesOption } from 'echarts';
 
 import type { Bank, RankedBank } from '../data/model';
 import { baseOption, tooltipBase, itemTooltip, legend, tooltipHtml, valueX } from './base';
-import type { Built } from './shared';
+import { withNarrow, type Built } from './shared';
 import type { ChartTheme } from './theme';
 
 export type Placement = 'held' | 'shifted' | 'moved';
@@ -24,81 +24,93 @@ export function slopeChart(
 ): Built {
   const n = sample.length;
   return {
-    option: {
-      ...baseOption(theme),
-      grid: { left: 180, right: 180, top: 40, bottom: 16 },
-      tooltip: {
-        ...tooltipBase(theme),
-        trigger: 'item',
-        formatter: itemTooltip((s) => {
-          const b = sample[s];
-          return b
-            ? tooltipHtml(b.bank.name, [
-                {
-                  label: `rank of ${String(n)}, 2015–19 (beta ${b.calibrationBeta.toFixed(3)})`,
-                  value: String(b.calibrationRank),
-                  color: theme.blue,
-                },
-                {
-                  label: `rank of ${String(n)}, 2022–23 (beta ${b.testBeta.toFixed(3)})`,
-                  value: String(b.testRank),
-                  color: theme.orange,
-                },
-              ])
-            : null;
+    option: withNarrow(
+      {
+        ...baseOption(theme),
+        grid: { left: 180, right: 180, top: 40, bottom: 16 },
+        tooltip: {
+          ...tooltipBase(theme),
+          trigger: 'item',
+          formatter: itemTooltip((s) => {
+            const b = sample[s];
+            return b
+              ? tooltipHtml(b.bank.name, [
+                  {
+                    label: `rank of ${String(n)}, 2015–19 (beta ${b.calibrationBeta.toFixed(3)})`,
+                    value: String(b.calibrationRank),
+                    color: theme.blue,
+                  },
+                  {
+                    label: `rank of ${String(n)}, 2022–23 (beta ${b.testBeta.toFixed(3)})`,
+                    value: String(b.testRank),
+                    color: theme.orange,
+                  },
+                ])
+              : null;
+          }),
+        },
+        xAxis: {
+          type: 'category',
+          data: ['2015–2019 cycle', '2022–2023 cycle'],
+          boundaryGap: false,
+          position: 'top',
+          axisLabel: { color: theme.ink, fontSize: 13, fontWeight: 600 },
+          axisLine: { show: false },
+          axisTick: { show: false },
+        },
+        yAxis: { type: 'value', min: 0.5, max: n + 0.5, show: false },
+        series: sample.map((b) => {
+          const kind = placement(b.quartileShift);
+          const isSelected = selected === b.bank.cik;
+          const faded = selected !== null && !isSelected;
+          const colour = placementColour(theme, kind);
+          const text = {
+            color: faded ? theme.muted : kind === 'shifted' ? theme.secondary : theme.ink,
+            fontSize: 11,
+            fontWeight: isSelected ? ('bold' as const) : ('normal' as const),
+          };
+          return {
+            name: b.bank.name,
+            type: 'line' as const,
+            data: [b.calibrationRank, b.testRank],
+            symbol: 'circle',
+            symbolSize: isSelected ? 11 : 8,
+            cursor: 'pointer',
+            lineStyle: {
+              color: colour,
+              width: isSelected ? 4 : kind === 'shifted' ? 1.5 : 2.5,
+              opacity: faded ? 0.25 : 1,
+            },
+            itemStyle: {
+              color: colour,
+              opacity: faded ? 0.25 : 1,
+              borderColor: theme.surface,
+              borderWidth: 1.5,
+            },
+            emphasis: { focus: 'series' as const, lineStyle: { width: 4 } },
+            z: isSelected ? 3 : kind === 'shifted' ? 1 : 2,
+            label: {
+              show: true,
+              position: 'left' as const,
+              formatter: ({ dataIndex }: { dataIndex: number }) =>
+                dataIndex === 0 ? b.bank.name : '',
+              ...text,
+            },
+            endLabel: { show: true, formatter: b.bank.name, ...text },
+          };
         }),
       },
-      xAxis: {
-        type: 'category',
-        data: ['2015–2019 cycle', '2022–2023 cycle'],
-        boundaryGap: false,
-        position: 'top',
-        axisLabel: { color: theme.ink, fontSize: 13, fontWeight: 600 },
-        axisLine: { show: false },
-        axisTick: { show: false },
+      {
+        // A full name takes most of a phone's width on each side; names are cut to fit and
+        // the tooltip still carries them whole.
+        grid: { left: 112, right: 112 },
+        xAxis: { axisLabel: { fontSize: 11 } },
+        series: sample.map(() => {
+          const fit = { fontSize: 10, width: 104, overflow: 'truncate' as const };
+          return { label: fit, endLabel: fit };
+        }),
       },
-      yAxis: { type: 'value', min: 0.5, max: n + 0.5, show: false },
-      series: sample.map((b) => {
-        const kind = placement(b.quartileShift);
-        const isSelected = selected === b.bank.cik;
-        const faded = selected !== null && !isSelected;
-        const colour = placementColour(theme, kind);
-        const text = {
-          color: faded ? theme.muted : kind === 'shifted' ? theme.secondary : theme.ink,
-          fontSize: 11,
-          fontWeight: isSelected ? ('bold' as const) : ('normal' as const),
-        };
-        return {
-          name: b.bank.name,
-          type: 'line' as const,
-          data: [b.calibrationRank, b.testRank],
-          symbol: 'circle',
-          symbolSize: isSelected ? 11 : 8,
-          cursor: 'pointer',
-          lineStyle: {
-            color: colour,
-            width: isSelected ? 4 : kind === 'shifted' ? 1.5 : 2.5,
-            opacity: faded ? 0.25 : 1,
-          },
-          itemStyle: {
-            color: colour,
-            opacity: faded ? 0.25 : 1,
-            borderColor: theme.surface,
-            borderWidth: 1.5,
-          },
-          emphasis: { focus: 'series' as const, lineStyle: { width: 4 } },
-          z: isSelected ? 3 : kind === 'shifted' ? 1 : 2,
-          label: {
-            show: true,
-            position: 'left' as const,
-            formatter: ({ dataIndex }: { dataIndex: number }) =>
-              dataIndex === 0 ? b.bank.name : '',
-            ...text,
-          },
-          endLabel: { show: true, formatter: b.bank.name, ...text },
-        };
-      }),
-    },
+    ),
     bankAt: (s) => sample[s]?.bank,
   };
 }
