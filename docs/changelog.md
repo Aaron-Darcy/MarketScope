@@ -4,6 +4,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ## [Unreleased]
 
+### Fixed
+
+- On a phone, the bank page's cost chart drew every year label on top of the next, its
+  legend over the top of the axis and its two cycle names into each other. A chart
+  narrower than 480 pixels now takes its own layout, which ECharts applies and removes as
+  the chart is resized: a deeper top margin under the wrapped legend, short cycle names
+  such as 2015–19, and year labels thinned to those that fit.
+- On a phone, the comparison page's slope chart cut the longest bank names off at the
+  frame and the sample figures ran six pixels past the screen. Names are truncated to fit
+  on a narrow chart, with the full name in the tooltip, and the figures wrap.
+
 ### Changed
 
 - Milestone 4 is closed (decision 0047). The site deployed to GitHub Pages from `main` on
