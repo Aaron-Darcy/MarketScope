@@ -35,6 +35,47 @@ models:
       - name: ten_k_count
         tests: [not_null]
 
+  - name: stg_sec__filings
+    description: >
+      One row per periodic report, amendment of one, or notice of late filing made by a
+      universe member, with the report it belongs to and how many days after the period's
+      end it was filed. The record the filing behaviour study and the bank explorer's filing
+      history read.
+    columns:
+      - name: accession_number
+        tests: [unique, not_null]
+      - name: cik
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: source('raw', 'universe')
+                field: cik
+      - name: report_type
+        description: The report a filing belongs to, whatever its role.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['10-K', '10-Q']
+      - name: filing_role
+        description: >
+          `original` for the report itself, `amendment` for a /A filing that changes it, and
+          `late_notice` for a Form 12b-25 notice that it will be filed late.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [original, amendment, late_notice]
+      - name: report_date
+        description: The period the filing covers, or the period of the report it amends or delays.
+        tests: [not_null]
+      - name: filing_date
+        tests: [not_null]
+      - name: days_after_period
+        description: Calendar days from the end of the period to the filing date.
+        tests: [not_null]
+
   - name: stg_sec__tickers
     description: >
       One row per listed security. Filers with no listed equity are absent rather than
