@@ -6,6 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `int_filing_timeliness`: every 10-K and 10-Q a member filed, with its filer category,
+  statutory deadline, the 12b-25 notice that delayed it and the amendments that changed
+  it, judged `on_time`, `within_extension`, `late` or `not_filed`. Of 5,760 reports, 3,025
+  are judged: 3,004 on time, 16 within an extension, 4 late, and SVB's 2023Q1 10-Q, which
+  it announced late and never filed. The rest say why they are not judged: 2,371 precede
+  the rules, 361 have no float to set a category, two are misdated by EDGAR and one is a
+  transition report.
 - `marketscope.filing_deadlines`: the statutory deadline for a 10-K or 10-Q from the
   filer's category under Rule 12b-2, set from the public float its 10-Ks tag, moved off
   weekends and federal holidays, and extended by a timely Form 12b-25 notice (decision
