@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `marketscope.filing_deadlines`: the statutory deadline for a 10-K or 10-Q from the
+  filer's category under Rule 12b-2, set from the public float its 10-Ks tag, moved off
+  weekends and federal holidays, and extended by a timely Form 12b-25 notice (decision
+  0048).
 - `stg_sec__filings`: one row per 10-K or 10-Q, amendment of one, or Form 12b-25 notice
   that one will be late, filed by a member, with its role and the days from the period's
   end to filing. 6,161 filings from 1994. The first table of Milestone 5's filing-behaviour
