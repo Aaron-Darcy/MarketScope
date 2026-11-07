@@ -2003,3 +2003,62 @@ building Milestone 5's tables early under Milestone 4's name.
 **Consequences.** Milestone 5 can start: the filing-behaviour case study, the data health
 page, and the dbt tests and documentation. Its first table is the filing record both its
 case study and the bank explorer read.
+
+---
+
+## 0048 — Judge filing delay against each filer's statutory deadline
+
+**Date** 2026-11-07
+**Status** Accepted
+
+**Context.** Specification 1.1's secondary question begins with filing delay. Days from a
+period's end to its filing is not a measure of delay on its own: a large accelerated filer
+has 40 days to file a 10-Q and a filer with no listed equity has 45, and HSBC USA,
+Santander Holdings USA and MUFG Americas, which file against debt alone, routinely file on
+days a listed bank could not. The deadline depends on the filer's category under Rule
+12b-2, which depends on its public float. The submissions endpoint does not publish the
+category, but every 10-K tags its float as `dei:EntityPublicFloat`, and the company facts
+endpoint carries it for all 51 members from 2008.
+
+The tagged float is not clean. Debt-only registrants and companies before their listing,
+Ally to 2013 and Synchrony in 2014, tag zero, which is correct: they have no float. Some
+values are wrong: American Express's 2011 float is tagged as $61.7 million, and 10-Qs and
+8-Ks repeat floats with stray zeros, Wells Fargo's in 2010 among them.
+
+**Decision.** Each periodic report is judged against the deadline the rules set for it:
+
+- the category is determined at each fiscal year end from the float its 10-K states, read
+  from 10-K facts only, under Rule 12b-2's entry thresholds of $700 million and $75
+  million and its exit thresholds of $560 million and $50 million, so a filer near a
+  threshold does not change category every year;
+- a zero float is non-accelerated;
+- a 10-K takes the category determined at the end of its own year and a 10-Q the one
+  determined at the last year end before it;
+- the deadline is 60, 75 or 90 days for a 10-K and 40, 40 or 45 for a 10-Q, moved to the
+  next business day off a weekend or federal holiday under Rule 0-3;
+- a Form 12b-25 notice filed by the business day after the deadline extends it by 15 days
+  for a 10-K and 5 for a 10-Q, and a report filed within the extension is
+  `within_extension` rather than `late`, as Rule 12b-25(b) deems it timely.
+
+Periods ending before 15 December 2008, when the last accelerated deadlines took effect,
+are not judged. A report whose category cannot be determined is not judged either, and
+says so, rather than being given a default category.
+
+The rules live in `marketscope.filing_deadlines`, so the warehouse and the analysis judge
+a filing the same way.
+
+**Alternatives.** Measure delay against each filer's own history, as days beyond its
+median. It needs no category, but it calls a filer that always files on day 39 punctual
+and one that moves from day 30 to day 38 delayed, which is a change of habit rather than
+a missed obligation. It is kept in view as a secondary measure. Take the category from the
+listing alone. The ticker file describes listings today, so every filer that has since
+exited would read as unlisted. Correct the mis-tagged floats by hand. American Express's
+category is wrong for one year under the rule above, but the exit threshold keeps it
+accelerated rather than non-accelerated, and its 2011 10-K was filed on day 55, inside
+any category's deadline; a correction would change no verdict.
+
+**Consequences.** A verdict can depend on the category: a 10-Q filed on day 43 is on time
+for a non-accelerated filer and late for any other. Such verdicts are marked, so a
+mis-tagged float that moves one can be found. Closures of EDGAR by executive order, such
+as national days of mourning, are not business-day exceptions here, so a filing due on
+one would be judged a day early.
