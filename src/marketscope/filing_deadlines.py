@@ -32,6 +32,7 @@ class Verdict(StrEnum):
     ON_TIME = "on_time"
     WITHIN_EXTENSION = "within_extension"
     LATE = "late"
+    NOT_FILED = "not_filed"
 
 
 # Days after the period end, by report and category.
@@ -210,7 +211,12 @@ def notice_in_time(notice_filed: date, deadline: date) -> bool:
     return notice_filed <= next_business_day(deadline)
 
 
-def verdict(report_type: str, filed: date, deadline: date, notice_filed: date | None) -> Verdict:
+def verdict(
+    report_type: str, filed: date | None, deadline: date, notice_filed: date | None
+) -> Verdict:
+    """A report announced late and never filed is `not_filed`, which is not the same as late."""
+    if filed is None:
+        return Verdict.NOT_FILED
     if filed <= deadline:
         return Verdict.ON_TIME
     if (

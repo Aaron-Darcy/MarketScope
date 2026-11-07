@@ -160,3 +160,6 @@ class TestVerdict:
 
     def test_past_the_extension_is_late(self) -> None:
         assert verdict("10-K", date(2023, 3, 17), self.deadline, date(2023, 3, 1)) is Verdict.LATE
+
+    def test_a_report_never_filed_is_not_judged_late(self) -> None:
+        assert verdict("10-Q", None, self.deadline, date(2023, 3, 1)) is Verdict.NOT_FILED

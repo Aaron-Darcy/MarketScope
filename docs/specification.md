@@ -363,7 +363,7 @@ intermediate/
   int_fact_revisions        (Python model)
   int_regulatory_deposit_cost (Python model)
   int_regulatory_average_balances (Python model)
-  int_filing_timeliness
+  int_filing_timeliness     (Python model)
 
 marts/
   dim_bank
@@ -512,6 +512,7 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-11-07 | `int_filing_timeliness` marked in 7.1 as a dbt Python model: it judges each report against its statutory deadline through the library the analysis uses. See decision 0048. |
 | 2026-11-06 | `stg_sec__filings` added to 7.1: the periodic reports, their amendments and late-filing notices that specification 1.1's secondary question reads. |
 | 2026-11-05 | Milestone 4 closed: the site deploys publicly from `main`. The bank explorer's filing history moves to Milestone 5 with the filing records it reads. See decision 0047. |
 | 2026-11-04 | Section 8 records that the site is a static React application reading the export in the browser, replacing Evidence 40; section 7 follows, and the custom frontend leaves the deferred list in section 10. See decision 0046. |

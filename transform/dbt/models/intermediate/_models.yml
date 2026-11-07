@@ -175,3 +175,63 @@ models:
         description: >
           Endpoint against reported average less one on the group's basis. Positive where
           the endpoint average overstates the balance and so understates the cost.
+
+  - name: int_filing_timeliness
+    description: >
+      One row per 10-K and 10-Q a member filed, and per Form 12b-25 notice whose report
+      never followed, judged against its statutory deadline (decision 0048). Carries the
+      filer's category, the notice that delayed the report and whether it secured the
+      extension, and the amendments that changed it. A report that cannot be judged says why
+      rather than taking a default.
+    columns:
+      - name: cik
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: source('raw', 'universe')
+                field: cik
+      - name: report_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['10-K', '10-Q']
+      - name: period_end
+        tests: [not_null]
+      - name: accession_number
+        description: The original report's accession. Null where the report was never filed.
+        tests: [unique]
+      - name: filing_date
+        description: Null where the report was never filed.
+      - name: filer_category
+        description: The Rule 12b-2 category that sets the deadline, from the 10-K's public float.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [large_accelerated, accelerated, non_accelerated]
+      - name: deadline
+        description: The statutory deadline after Rule 0-3. Null where the report is not judged.
+      - name: verdict
+        description: >
+          `on_time`, `within_extension` where a timely 12b-25 notice made a late filing
+          timely, `late`, or `not_filed` where a notice was filed and the report never was.
+          Null where the report is not judged.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [on_time, within_extension, late, not_filed]
+      - name: category_sensitive
+        description: The verdict would differ under another filer category.
+      - name: amendments
+        description: The number of /A filings that changed the report.
+        tests: [not_null]
+      - name: unjudged_reason
+        description: >
+          Why a report has no verdict: `before_rules` for periods ending before 15 December
+          2008, `no_category` where no 10-K float sets the category, `period_misdated` where
+          EDGAR dates the period more than a week from a month end, `transition_report`.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [before_rules, no_category, period_misdated, transition_report]
