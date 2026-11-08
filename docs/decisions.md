@@ -2062,3 +2062,61 @@ for a non-accelerated filer and late for any other. Such verdicts are marked, so
 mis-tagged float that moves one can be found. Closures of EDGAR by executive order, such
 as national days of mourning, are not business-day exceptions here, so a filing due on
 one would be judged a day early.
+
+---
+
+## 0049 — Pre-register the filing behaviour analysis before computing it
+
+**Date** 2026-11-08
+**Status** Accepted
+
+**Context.** Specification 1.1 asks whether filing delay, amendments, restatements and
+late-filing notices carry early-warning information about subsequent fundamental
+deterioration. Every one of those terms admits several definitions, and with a handful of
+events a definition chosen after seeing the result could produce almost any answer. The
+persistence analysis was fixed before it was computed for the same reason (0034).
+
+What is known before computing: of 3,025 judged reports since 2009, 21 breach their
+deadline; 89 reports were amended; 173 filings at 38 filers change a previously published
+net income, total assets, equity or total deposits by 1 percent or more; 49 reports at 20
+filers came a week or more later than the filer's own median. Only one member, SVB, failed,
+so failure cannot be the outcome. No outcome has been computed.
+
+**Decision.** The plan in specification 6.2: four signals, each dated by the filing that
+publishes it; excess deposit growth over the following year as the outcome, with a failure
+ranked worst; the probability that a signalled member-quarter fares worse than an
+unsignalled one as the statistic, judged by a permutation test within calendar quarters at
+10,000 permutations, with a bootstrap over members for the interval; seed 20261108.
+
+Each choice in it, and what it rules out:
+
+- **Deposit growth as deterioration.** The warehouse resolves total deposits for every
+  member and quarter, and a run on deposits is the deterioration the spring of 2023 made
+  concrete. Earnings, capital and credit quality are not resolved and would each need
+  their own harmonisation. A bank can deteriorate without losing deposits, so the test is
+  of one kind of deterioration.
+- **Excess over the median member.** Deposits rose across the industry in 2020 and fell in
+  2022 and 2023; growth against the cross-section removes the year a signal fell in.
+- **Permutation within calendar quarters.** A test that shuffled signals across years would
+  credit a signal with landing in a bad year for everyone.
+- **A bootstrap over members.** CIT, Santander and a few others account for many of the
+  events, so member-quarters are not independent, and an interval that resampled them
+  would be too narrow.
+- **A rank statistic.** A failed bank has no deposit balance at the end of the window; a
+  rank lets it count as the worst outcome rather than be dropped.
+- **Restatement at 1 percent of four headline figures.** Revisions of individual line items
+  are mostly reclassification. The threshold was set by reading the count at 0.1, 1 and 5
+  percent: 309, 173 and 83 filing events, so a different threshold changes the count but
+  not the kind of event.
+
+**Alternatives.** A logistic model of a deposit drawdown on the four signals with filer
+controls. With at most a few hundred events and one failure it would be fitted to noise,
+and a coefficient table invites a reading as a prediction, which specification 1.2 rules
+out. A hazard model of failure: one failure. Delay measured in days past the statutory
+deadline alone: 21 breaches, too few to test on their own, which is why delay against the
+filer's own habit is a signal beside it.
+
+**Consequences.** The result is computed once, on this plan. A null result is reported as
+not shown, with the number of events it rests on, rather than as evidence that filing
+behaviour carries nothing. The analysis reads the timeliness table, the revisions table
+and the deposit balances already in the warehouse, and adds no source.
