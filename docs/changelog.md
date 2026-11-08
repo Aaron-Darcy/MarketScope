@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- Specification 6.2: the filing behaviour analysis, pre-registered before any outcome was
+  computed (decision 0049).
 - `int_filing_timeliness`: every 10-K and 10-Q a member filed, with its filer category,
   statutory deadline, the 12b-25 notice that delayed it and the amendments that changed
   it, judged `on_time`, `within_extension`, `late` or `not_filed`. Of 5,760 reports, 3,025
