@@ -318,6 +318,47 @@ cycle; R3 excluding filers with a material acquisition between the cycles as wel
 adding terminal filers whose test beta ends early. Each is reported beside the headline and
 none replaces it.
 
+### 6.2 Pre-registered plan: filing behaviour
+
+Fixed on 8 November 2026, before any outcome was computed (decision 0049). The question is
+the secondary one of 1.1 and is reported as subordinate to the persistence result.
+
+**Signals.** Four, each dated by the filing that makes it public, so nothing is used before
+a reader could have known it:
+
+| Signal | Event | Dated by |
+|---|---|---|
+| T | A report filed within a 12b-25 extension, filed late, or announced late and never filed (decision 0048) | The notice, or the late report where there was none |
+| A | A 10-K/A or 10-Q/A amending a report | The first amendment |
+| R | A 10-K or 10-Q that changes a previously published net income, total assets, stockholders' equity or total deposits by 1 percent or more | The revising filing |
+| D | A report filed seven or more days later after its period than the median of the filer's previous eight of the same type, with at least four to judge by | The report |
+
+A member-quarter is *signalled* if any signal is dated in that calendar quarter.
+
+**Outcome.** Excess deposit growth: the change in the log of the member's total deposits
+from the last quarter end before the quarter to the fourth quarter end after it, less the
+median of the same change across all members with both balances. A window in which a
+material entity event completes (specification 4) is excluded, since a merger step is not
+deterioration. A member that fails inside the window takes the lowest outcome of all. One
+that leaves by merger or deregistration, or lacks either balance, is excluded.
+
+**Sample.** Every member-quarter from 2009Q3, the first XBRL 10-Qs, to the last quarter
+whose window closes inside the data.
+
+**Statistic.** The probability that a signalled member-quarter's outcome is below an
+unsignalled one's, ties counting half (the area under the ROC curve, 0.5 under no
+information). Judged by a one-sided permutation test of a value above 0.5, permuting the
+signalled label within each calendar quarter so that signals keep their timing (10,000
+permutations), with a 95 percent interval from a bootstrap that resamples members rather
+than member-quarters (2,000 resamples), seed 20261108. Filing behaviour is taken to carry
+early-warning information if the statistic is above 0.5 with p below 0.05; otherwise the
+result is reported as not shown.
+
+**Secondary.** Each signal alone, judged the same way and reported without a claim of its
+own; the Spearman correlation between days filed beyond the filer's median and excess
+deposit growth across all judged reports. None replaces the primary result, and with four
+signals some will clear 0.05 by chance.
+
 ---
 
 ## 7. Architecture
@@ -512,6 +553,7 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-11-08 | Section 6.2 added: the filing behaviour analysis pre-registered before any outcome was computed — four signals dated by the filing that publishes them, excess deposit growth over the following year, and a permutation test within calendar quarters. See decision 0049. |
 | 2026-11-07 | `int_filing_timeliness` marked in 7.1 as a dbt Python model: it judges each report against its statutory deadline through the library the analysis uses. See decision 0048. |
 | 2026-11-06 | `stg_sec__filings` added to 7.1: the periodic reports, their amendments and late-filing notices that specification 1.1's secondary question reads. |
 | 2026-11-05 | Milestone 4 closed: the site deploys publicly from `main`. The bank explorer's filing history moves to Milestone 5 with the filing records it reads. See decision 0047. |
