@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `marketscope.filing_behaviour`: the signals, outcome and statistics of specification
+  6.2 — events dated by the filing that publishes them, excess deposit growth over the
+  following year with a failure ranked worst, the probability that a signalled
+  member-quarter fares worse, a permutation test within calendar quarters and a bootstrap
+  over members.
 - Specification 6.2: the filing behaviour analysis, pre-registered before any outcome was
   computed (decision 0049).
 - `int_filing_timeliness`: every 10-K and 10-Q a member filed, with its filer category,
