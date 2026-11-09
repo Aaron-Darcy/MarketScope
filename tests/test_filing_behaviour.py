@@ -8,9 +8,11 @@ from marketscope.filing_behaviour import (
     Event,
     Observation,
     Report,
+    Result,
     Revision,
     Signal,
     amendment_events,
+    assess,
     bootstrap_interval,
     delay_events,
     excess_delays,
@@ -23,6 +25,7 @@ from marketscope.filing_behaviour import (
     timeliness_events,
     worse_after_signal,
 )
+from marketscope.ranking import Interval
 
 
 def report(
@@ -221,3 +224,17 @@ def test_observations_mark_the_quarter_an_event_falls_in() -> None:
         signals=frozenset({Signal.TIMELINESS}),
     )
     assert [o.signalled for o in result] == [True, False, False]
+
+
+def test_a_result_is_shown_only_above_half_and_below_the_significance_level() -> None:
+    interval = Interval(0.4, 0.6, 10, 0)
+    assert Result("x", 10, 2, 2, 0.53, 0.04, interval).shown
+    assert not Result("x", 10, 2, 2, 0.53, 0.06, interval).shown
+    assert not Result("x", 10, 2, 2, 0.47, 0.01, interval).shown
+
+
+def test_assess_counts_what_it_rests_on() -> None:
+    data = sample([-3.0, -2.0, -1.5], [float(v) for v in range(20)])
+    result = assess("x", data, permutations=200, resamples=100, seed=1)
+    assert (result.member_quarters, result.signalled, result.members_signalled) == (23, 3, 3)
+    assert result.statistic == 1.0

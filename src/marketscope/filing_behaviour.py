@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import StrEnum
 
+import duckdb
+
 from marketscope.ranking import Interval, average_ranks, quantile
 
 SEED = 20261108
@@ -315,4 +317,113 @@ def bootstrap_interval(
         high=quantile(estimates, 1 - tail),
         resamples=resamples,
         undefined=undefined,
+    )
+
+
+@dataclass(frozen=True)
+class Inputs:
+    reports: list[Report]
+    revisions: list[Revision]
+    deposits: dict[tuple[int, date], float]
+    material_quarters: set[tuple[int, date]]
+    failures: dict[int, date]
+    last_quarter: date
+
+    def events(self) -> list[Event]:
+        events = [
+            *timeliness_events(self.reports),
+            *amendment_events(self.reports),
+            *restatement_events(self.revisions),
+            *delay_events(self.reports),
+        ]
+        return sorted(
+            (e for e in events if quarter_end(e.dated) >= FIRST_QUARTER),
+            key=lambda e: (e.cik, e.dated, e.signal),
+        )
+
+    def outcomes(self) -> dict[tuple[int, date], float]:
+        return outcomes(self.deposits, self.material_quarters, self.failures, self.last_quarter)
+
+
+def read_inputs(connection: duckdb.DuckDBPyConnection) -> Inputs:
+    reports = [
+        Report(*row)
+        for row in connection.execute(
+            """
+            select cik, report_type, period_end, filing_date, verdict, notice_filing_date,
+                   amendments, first_amendment_date
+            from int_filing_timeliness
+            order by cik, report_type, period_end
+            """
+        ).fetchall()
+    ]
+    tags = ", ".join(f"'{tag}'" for tag in sorted(RESTATEMENT_TAGS))
+    revisions = [
+        Revision(*row)
+        for row in connection.execute(
+            f"""
+            select cik, tag, previous_value, revised_value, revised_accession, revised_filed,
+                   revised_form
+            from int_fact_revisions
+            where taxonomy = 'us-gaap' and tag in ({tags})
+            order by cik, revised_filed, revised_accession, tag
+            """
+        ).fetchall()
+    ]
+    deposits = {
+        (cik, quarter): float(value)
+        for cik, quarter, value in connection.execute(
+            """
+            select cik, quarter_end, total_deposits
+            from int_deposit_balances
+            where total_deposits is not null
+            """
+        ).fetchall()
+    }
+    material = {
+        (cik, quarter)
+        for cik, quarter in connection.execute(
+            "select cik, event_quarter from bank_entity_events where material"
+        ).fetchall()
+    }
+    failures = dict(
+        connection.execute(
+            "select cik, exit_date from dim_bank where exit_type = 'failure'"
+        ).fetchall()
+    )
+    last_quarter = max(quarter for _, quarter in deposits)
+    return Inputs(reports, revisions, deposits, material, failures, last_quarter)
+
+
+@dataclass(frozen=True)
+class Result:
+    label: str
+    member_quarters: int
+    signalled: int
+    members_signalled: int
+    statistic: float
+    p_value: float
+    interval: Interval
+
+    @property
+    def shown(self) -> bool:
+        return self.statistic > 0.5 and self.p_value < SIGNIFICANCE
+
+
+def assess(
+    label: str,
+    sample: Sequence[Observation],
+    *,
+    permutations: int = PERMUTATIONS,
+    resamples: int = RESAMPLES,
+    seed: int = SEED,
+) -> Result:
+    return Result(
+        label=label,
+        member_quarters=len(sample),
+        signalled=sum(o.signalled for o in sample),
+        members_signalled=len({o.cik for o in sample if o.signalled}),
+        statistic=worse_after_signal(sample),
+        p_value=permutation_p_value(sample, permutations=permutations, seed=seed),
+        interval=bootstrap_interval(sample, resamples=resamples, seed=seed),
     )
