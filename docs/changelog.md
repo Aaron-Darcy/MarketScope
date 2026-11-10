@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `mart_filing_behaviour`: the filing behaviour result and each signal alone, one row per
+  sample, computed through the library the analysis script uses, for the site to state.
 - Methodology section 6.2: the deadline rules and EDGAR's misdated records, the four
   signals, the outcome, the result and its limits. The result is reported as shown, with
   the member interval that includes 0.5 beside it (decision 0050).

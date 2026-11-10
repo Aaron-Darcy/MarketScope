@@ -283,3 +283,30 @@ models:
           no tier 1 quarter or no regulatory group.
       - name: averaging_basis
         description: The basis the group's Call Report averages reconcile to, where they do.
+
+  - name: mart_filing_behaviour
+    description: >
+      One row per sample of specification 6.2: the primary result on any of the four
+      filing signals, then each signal alone. Each carries the probability that a signalled
+      member-quarter's excess deposit growth falls below an unsignalled one's, the one-sided
+      permutation p-value within calendar quarters, and the interval from resampling
+      members, on the seed of decision 0049.
+    columns:
+      - name: sample
+        tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [any, T, A, R, D]
+      - name: member_quarters
+        tests: [not_null]
+      - name: statistic
+        description: P(signalled fares worse), ties counting half; 0.5 under no information.
+        tests: [not_null]
+      - name: p_value
+        tests: [not_null]
+      - name: interval_low
+        description: Lower bound of the 95 percent interval from resampling members.
+      - name: shown
+        description: Statistic above 0.5 with p below 0.05, the reading 6.2 fixes in advance.

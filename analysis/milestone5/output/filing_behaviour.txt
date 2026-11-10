@@ -23,7 +23,7 @@ A  report amended
   P(signalled fares worse): 0.539
   one-sided permutation p (10,000 permutations within quarters): 0.1132
   95% interval, members resampled (2,000 resamples, 0 undefined): 0.462 to 0.611
-R  headline figure restated by 1% or more
+R  headline figure restated by 1 percent or more
   member-quarters 2,739, signalled 133 at 32 members
   P(signalled fares worse): 0.532
   one-sided permutation p (10,000 permutations within quarters): 0.0663
