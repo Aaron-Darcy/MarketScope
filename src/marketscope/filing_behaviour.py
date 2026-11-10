@@ -17,6 +17,7 @@ from datetime import date, timedelta
 from enum import StrEnum
 
 import duckdb
+import pandas as pd
 
 from marketscope.ranking import Interval, average_ranks, quantile
 
@@ -427,3 +428,61 @@ def assess(
         p_value=permutation_p_value(sample, permutations=permutations, seed=seed),
         interval=bootstrap_interval(sample, resamples=resamples, seed=seed),
     )
+
+
+# The primary sample first, then each signal alone as specification 6.2 names them.
+SAMPLES: dict[str, tuple[str, frozenset[Signal]]] = {
+    "any": ("any of the four signals", frozenset(Signal)),
+    Signal.TIMELINESS.value: (
+        "deadline breached or report never filed",
+        frozenset({Signal.TIMELINESS}),
+    ),
+    Signal.AMENDMENT.value: ("report amended", frozenset({Signal.AMENDMENT})),
+    Signal.RESTATEMENT.value: (
+        "headline figure restated by 1 percent or more",
+        frozenset({Signal.RESTATEMENT}),
+    ),
+    Signal.DELAY.value: (
+        "filed a week or more beyond the filer's median",
+        frozenset({Signal.DELAY}),
+    ),
+}
+
+RESULT_COLUMNS: tuple[str, ...] = (
+    "sample",
+    "description",
+    "member_quarters",
+    "signalled",
+    "members_signalled",
+    "statistic",
+    "p_value",
+    "interval_low",
+    "interval_high",
+    "undefined_resamples",
+    "shown",
+)
+
+
+def result_frame(inputs: Inputs) -> pd.DataFrame:
+    """One row per sample of specification 6.2, the primary result first."""
+    events = inputs.events()
+    outcome = inputs.outcomes()
+    rows = []
+    for name, (description, signals) in SAMPLES.items():
+        result = assess(name, observations(outcome, events, signals))
+        rows.append(
+            {
+                "sample": name,
+                "description": description,
+                "member_quarters": result.member_quarters,
+                "signalled": result.signalled,
+                "members_signalled": result.members_signalled,
+                "statistic": result.statistic,
+                "p_value": result.p_value,
+                "interval_low": result.interval.low,
+                "interval_high": result.interval.high,
+                "undefined_resamples": result.interval.undefined,
+                "shown": result.shown,
+            }
+        )
+    return pd.DataFrame(rows, columns=list(RESULT_COLUMNS))

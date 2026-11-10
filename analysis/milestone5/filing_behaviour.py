@@ -24,10 +24,10 @@ from marketscope.filing_behaviour import (
     FAILED,
     PERMUTATIONS,
     RESAMPLES,
+    SAMPLES,
     SEED,
     Inputs,
     Result,
-    Signal,
     assess,
     excess_delays,
     observations,
@@ -40,13 +40,6 @@ from marketscope.store import DATABASE_PATH
 logger = logging.getLogger(__name__)
 
 OUTPUT_DIR = Path(__file__).parent / "output"
-
-SIGNAL_NAMES = {
-    Signal.TIMELINESS: "T  deadline breached or report never filed",
-    Signal.AMENDMENT: "A  report amended",
-    Signal.RESTATEMENT: "R  headline figure restated by 1% or more",
-    Signal.DELAY: "D  filed a week or more beyond the filer's median",
-}
 
 
 def describe(result: Result) -> list[str]:
@@ -119,11 +112,9 @@ def main(argv: list[str] | None = None) -> int:
         "",
         "Secondary, each signal alone, reported without a claim of its own:",
     ]
-    for signal, name in SIGNAL_NAMES.items():
-        lines.append(name)
-        lines.extend(
-            describe(assess(signal.value, observations(outcome, events, frozenset({signal}))))
-        )
+    for name, (description, signals) in list(SAMPLES.items())[1:]:
+        lines.append(f"{name}  {description}")
+        lines.extend(describe(assess(name, observations(outcome, events, signals))))
     lines += ["", delay_correlation(inputs, outcome)]
 
     rows = []
