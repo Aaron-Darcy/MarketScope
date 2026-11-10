@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- Methodology section 6.2: the deadline rules and EDGAR's misdated records, the four
+  signals, the outcome, the result and its limits. The result is reported as shown, with
+  the member interval that includes 0.5 beside it (decision 0050).
 - `analysis/milestone5/filing_behaviour.py`: the filing behaviour result on the plan of
   specification 6.2, computed once. Across 2,739 member-quarters, 222 of them signalled at
   45 members, a signalled member-quarter fares worse than an unsignalled one with
