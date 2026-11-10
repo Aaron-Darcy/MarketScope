@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `analysis/milestone5/filing_behaviour.py`: the filing behaviour result on the plan of
+  specification 6.2, computed once. Across 2,739 member-quarters, 222 of them signalled at
+  45 members, a signalled member-quarter fares worse than an unsignalled one with
+  probability 0.533, one-sided p 0.026; the 95 percent interval over members is 0.478 to
+  0.585. Each signal alone and the correlation of excess filing days with deposit growth
+  are reported beside it, and every event is listed with its outcome.
 - `marketscope.filing_behaviour`: the signals, outcome and statistics of specification
   6.2 — events dated by the filing that publishes them, excess deposit growth over the
   following year with a failure ranked worst, the probability that a signalled
