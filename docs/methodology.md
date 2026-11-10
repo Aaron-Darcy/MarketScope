@@ -16,7 +16,7 @@ the survivorship comparison are computed (section 6.1), and the metric is valida
 Call Reports (sections 7.4 and 7.5), including the error of endpoint averaging (section
 7.6). `fct_bank_quarter` flags individual bank-quarters (section 8.3), and the site reads
 the marts of section 11 through a committed export. The filing-behaviour study of
-specification 1.1 is not yet built.
+specification 1.1 is computed on its pre-registered plan (section 6.2).
 Each section says which parts are in force and which are still to be built. A planned
 control is never written up as a working one.
 
@@ -27,7 +27,7 @@ control is never written up as a working one.
 | Source | Endpoint | Used for |
 |---|---|---|
 | SEC EDGAR | XBRL company facts, `data.sec.gov/api/xbrl/companyfacts` | Every financial value |
-| SEC EDGAR | Submissions, `data.sec.gov/submissions`, including older-filing pages | Registrant name, filing history, form types |
+| SEC EDGAR | Submissions, `data.sec.gov/submissions`, including older-filing pages | Registrant name, filing history, form types, filing dates for the timeliness of 6.2 |
 | SEC EDGAR | XBRL frames, `data.sec.gov/api/xbrl/frames` | Universe ranking only |
 | FRED | `FEDFUNDS`, monthly effective federal funds rate | Cycle windows and the policy move in every beta |
 | FRED | `DGS2`, `DGS10` | Context on bank pages; not used in any result |
@@ -583,6 +583,103 @@ warned survivorship bias would run.
 The comparison mixes sources: two of the 25 betas come from Call Reports and the rest from
 XBRL. Section 7.5 shows the two sources order banks at Spearman 0.94 and 0.98 within each
 cycle, which is why the mixture is acceptable, and it is stated beside the figure.
+
+### 6.2 Filing behaviour
+
+The secondary question of specification 1.1 follows the plan fixed in specification 6.2
+before any outcome was computed (0049). `python analysis/milestone5/filing_behaviour.py`
+implements it and nothing else, reading its rules from `marketscope.filing_behaviour`.
+
+**Deadlines.** `int_filing_timeliness` judges every 10-K and 10-Q against its statutory
+deadline (0048). The deadline follows the filer's Rule 12b-2 category, read from the public
+float its 10-K tags: $700 million or more is large accelerated, from $75 million
+accelerated, below that or zero non-accelerated, with the rule's lower exit thresholds of
+$560 million and $50 million for a filer already in a category. A 10-K is due 60, 75 or 90
+days after its year end and a 10-Q 40, 40 or 45 days after its quarter, moved to the next
+business day off a weekend or federal holiday. A Form 12b-25 notice filed by the business
+day after the deadline extends it by 15 days for a 10-K and 5 for a 10-Q. Of 5,760 reports,
+3,025 are judged: 3,004 on time, 16 within an extension, 4 late, and SVB's 2023Q1 10-Q,
+announced late on 9 May 2023 and never filed. 2,371 precede the rules, 361 have no float to
+set their category, mostly 10-Qs in the first year of XBRL, and three are not judged for
+the reasons below.
+
+Three things in EDGAR's record are wrong and are handled explicitly rather than corrected:
+
+- Valley National's notice for its 2019 10-K gives the day the report was due, 2 March
+  2020, as its period. A notice that matches no report's period is matched to the latest
+  report of its type still unfiled when the notice was filed.
+- KeyCorp's 2013Q1 10-Q is dated 15 March and Raymond James's 2017Q3 10-Q is dated the day
+  it was filed. A period more than a week from a month end is not judged. Goldman Sachs's
+  2009 quarters, which ended on the last Friday of the month, are within the week and are.
+- American Express's 2011 float is tagged as $61.7 million. The exit threshold keeps it
+  accelerated for that year rather than non-accelerated, and its 10-K, filed on day 55, is
+  on time in any category. 58 verdicts would differ under another category and are marked
+  `category_sensitive`: 41 on-time filings by accelerated and non-accelerated filers that
+  would be late for a large accelerated one, and 17 breaches that a longer deadline would
+  have excused. None rests on American Express's float or on Ameriprise's 2017 float,
+  tagged as zero.
+
+**Signals.** Four, each dated by the filing that publishes it:
+
+| Signal | Event | Events from 2009Q3 | Member-quarters with an outcome |
+|---|---|---|---|
+| T | A deadline breached, within an extension or not, or a report never filed | 21 | 18 |
+| A | A report amended by a 10-K/A or 10-Q/A | 91 | 62 |
+| R | A 10-K or 10-Q moving a published net income, total assets, equity or total deposits by 1 percent or more | 147 | 133 |
+| D | A report filed seven or more days beyond the median of the filer's previous eight of its type | 41 | 30 |
+
+A filing that restates several figures is one event, and a quarter can hold several events,
+so the counts do not add across the columns.
+
+**Outcome.** The change in log total deposits from the quarter end before the signalled
+quarter to the fourth quarter end after it, less the median change across members over
+the same window. A window in which a material entity event completes is excluded; a
+failure inside it ranks below every survivor.
+
+**Result.** Across 2,739 member-quarters from 2009Q3 to 2025Q3, 222 of them signalled at 45
+members, a signalled member-quarter's excess deposit growth falls below an unsignalled
+one's with probability **0.533**. The one-sided permutation p-value, permuting signals
+within each calendar quarter, is 0.026 (10,000 permutations); the 95 percent interval from
+resampling members is 0.478 to 0.585 (2,000 resamples), both with seed 20261108. By the
+rule fixed in advance the result is shown: filing behaviour carries some early-warning
+information about deposit growth.
+
+| Signal | Member-quarters | Members | P(worse) | p | 95% interval |
+|---|---|---|---|---|---|
+| Any, the primary result | 222 | 45 | 0.533 | 0.026 | 0.478 to 0.585 |
+| T, deadline breached | 18 | 8 | 0.676 | 0.005 | 0.511 to 0.815 |
+| A, report amended | 62 | 34 | 0.539 | 0.113 | 0.462 to 0.611 |
+| R, figure restated | 133 | 32 | 0.532 | 0.066 | 0.445 to 0.616 |
+| D, filed late for the filer | 30 | 15 | 0.550 | 0.190 | 0.387 to 0.700 |
+
+Excess filing days against excess deposit growth, across 2,711 reports with four earlier
+ones to judge by: Spearman +0.004.
+
+**How to read it.** Weakly, and the weakness is the finding. A probability of 0.533 means
+a signalled quarter is followed by weaker deposit growth than an unsignalled one in 53
+pairs of 100 rather than 50. The permutation test, which compares quarters within the same
+calendar quarter, finds that unlikely by chance. The interval from resampling whole members
+includes 0.5: the result rests on which members are in the sample, and a test that treats
+each member-quarter as an independent draw overstates what 45 members can show. Decision
+0050 records why both are reported and neither is read as overruling the other.
+
+The signal that carries most of it is the one with the plainest meaning. Deadline breaches
+are followed by weaker deposit growth in two pairs of three, on 18 quarters at 8 members,
+with an interval over members that clears 0.5. Twelve of the 18 are at three filers that
+breached in several consecutive years: CIT five times from 2011 to 2017, Santander
+Holdings USA four times from 2014 to 2016, the last two of them late outright during its
+restatement, and Flagstar three times from 2018 to 2025. Amendments and restatements lean the same way and do not clear the bar on their
+own. Delay against a filer's own habit carries nothing measurable.
+
+**What it cannot see.** The three most serious breaches have no outcome. SVB failed before
+its notice's window opened, and PacWest and Discover merged out before theirs closed, so a
+deposit balance at the end of the window does not exist. The cases the question was written
+about are outside the measure it can apply. Failure is not the outcome because one member
+failed. Deposit growth is one kind of deterioration; earnings, capital and credit quality
+are not resolved in the warehouse and are not tested. A 10-K/A that only adds the Part III
+information a proxy statement would have carried counts as an amendment, since its
+content is not read. None of this is a prediction of failure or distress, which
+specification 1.2 rules out.
 
 ---
 
@@ -1325,6 +1422,7 @@ python analysis/milestone3/disagreement_diagnosis.py  # section 7.4, the four di
 python analysis/milestone3/foreign_deposits.py     # section 6.1, the custody-bank deviators
 python analysis/milestone3/restatement_basis_audit.py  # section 8.4, restated years
 python analysis/milestone3/averaging_error.py      # section 7.6, needs the FFIEC archives
+python analysis/milestone5/filing_behaviour.py     # section 6.2
 python analysis/universe/reference_audit.py        # section 2.3
 ```
 
