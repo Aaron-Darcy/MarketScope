@@ -419,6 +419,7 @@ marts/
   mart_persistence_result (Python model)
   mart_recovered_beta (Python model)
   mart_filing_behaviour     (Python model)
+  mart_filing_signal        (Python model)
   mart_data_quality
 ```
 

@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `mart_filing_signal`: every filing signal from 2009Q3 with the excess deposit growth of
+  the quarter it falls in. 300 events; those with no outcome, such as SVB's notice, are
+  kept and marked unscored.
 - `fct_filing`: one row per periodic report a member filed or announced late and never
   filed, with its deadline, verdict, notice and amendments, and whether it covers the
   member's last filed period. The filing history decision 0047 moved to Milestone 5.
