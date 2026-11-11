@@ -6,6 +6,7 @@ import pytest
 from marketscope.filing_behaviour import (
     FAILED,
     Event,
+    Inputs,
     Observation,
     Report,
     Result,
@@ -22,6 +23,7 @@ from marketscope.filing_behaviour import (
     quarter_end,
     restatement_events,
     shift_quarters,
+    signal_frame,
     timeliness_events,
     worse_after_signal,
 )
@@ -238,3 +240,27 @@ def test_assess_counts_what_it_rests_on() -> None:
     result = assess("x", data, permutations=200, resamples=100, seed=1)
     assert (result.member_quarters, result.signalled, result.members_signalled) == (23, 3, 3)
     assert result.statistic == 1.0
+
+
+def test_signal_frame_keeps_unscored_events_and_marks_failures() -> None:
+    quarters = [shift_quarters(date(2009, 6, 30), step) for step in range(6)]
+    deposits = {(1, q): 100.0 for q in quarters} | {(2, q): 100.0 for q in quarters[:3]}
+    inputs = Inputs(
+        reports=[
+            report(quarters[1], None, "not_filed", notice=date(2009, 8, 10), cik=2),
+            report(quarters[1], date(2009, 8, 12), "late", cik=1),
+            report(quarters[4], date(2010, 8, 12), "late", cik=1),
+        ],
+        revisions=[],
+        deposits=deposits,
+        material_quarters=set(),
+        failures={2: quarters[3]},
+        last_quarter=quarters[4],
+    )
+    frame = signal_frame(inputs)
+    first = frame[frame.quarter == quarters[1]].set_index("cik")
+    assert first.loc[2, "failed_in_window"]
+    assert first.loc[2, "scored"]
+    assert first[["excess_deposit_growth"]].loc[[2]].isna().all().all()
+    assert not first.loc[1, "failed_in_window"]
+    assert not frame.loc[frame.dated == date(2010, 8, 12), "scored"].any()

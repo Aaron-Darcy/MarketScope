@@ -486,3 +486,41 @@ def result_frame(inputs: Inputs) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows, columns=list(RESULT_COLUMNS))
+
+
+SIGNAL_COLUMNS: tuple[str, ...] = (
+    "cik",
+    "signal",
+    "dated",
+    "quarter",
+    "detail",
+    "excess_deposit_growth",
+    "failed_in_window",
+    "scored",
+)
+
+
+def signal_frame(inputs: Inputs) -> pd.DataFrame:
+    """One row per event, with the excess deposit growth of its member-quarter where scored.
+
+    An event whose member-quarter has no outcome, because the member left or a material
+    entity event fell in the window, is kept and marked unscored rather than dropped.
+    """
+    outcome = inputs.outcomes()
+    rows = []
+    for event in inputs.events():
+        quarter = quarter_end(event.dated)
+        value = outcome.get((event.cik, quarter))
+        rows.append(
+            {
+                "cik": event.cik,
+                "signal": event.signal.value,
+                "dated": event.dated,
+                "quarter": quarter,
+                "detail": event.detail,
+                "excess_deposit_growth": None if value in (None, FAILED) else value,
+                "failed_in_window": value == FAILED,
+                "scored": value is not None,
+            }
+        )
+    return pd.DataFrame(rows, columns=list(SIGNAL_COLUMNS))

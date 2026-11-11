@@ -338,3 +338,32 @@ models:
         description: The report covers the member's last filed period.
         tests: [not_null]
 
+  - name: mart_filing_signal
+    description: >
+      One row per filing signal of specification 6.2 from 2009Q3, dated by the filing that
+      publishes it, with the excess deposit growth of the member-quarter it falls in. An
+      event whose member-quarter has no outcome is kept and marked unscored.
+    columns:
+      - name: cik
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_bank')
+                field: cik
+      - name: signal
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [T, A, R, D]
+      - name: dated
+        tests: [not_null]
+      - name: excess_deposit_growth
+        description: >
+          Change in log total deposits over the window, less the median member's. Null where
+          the event is unscored or the member failed inside the window.
+      - name: failed_in_window
+        tests: [not_null]
+      - name: scored
+        tests: [not_null]
