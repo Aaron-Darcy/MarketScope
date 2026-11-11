@@ -310,3 +310,31 @@ models:
         description: Lower bound of the 95 percent interval from resampling members.
       - name: shown
         description: Statistic above 0.5 with p below 0.05, the reading 6.2 fixes in advance.
+
+  - name: fct_filing
+    description: >
+      One row per 10-K and 10-Q a member filed, or announced late and never filed, with
+      its statutory deadline and verdict, the 12b-25 notice that delayed it and the
+      amendments that changed it (decision 0048). The filing history of the bank explorer.
+    columns:
+      - name: cik
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_bank')
+                field: cik
+      - name: period_end
+        tests: [not_null]
+      - name: accession_number
+        description: Null where the report was never filed.
+        tests: [unique]
+      - name: verdict
+        tests:
+          - accepted_values:
+              arguments:
+                values: [on_time, within_extension, late, not_filed]
+      - name: is_last_report
+        description: The report covers the member's last filed period.
+        tests: [not_null]
+

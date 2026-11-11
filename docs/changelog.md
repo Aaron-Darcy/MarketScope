@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `fct_filing`: one row per periodic report a member filed or announced late and never
+  filed, with its deadline, verdict, notice and amendments, and whether it covers the
+  member's last filed period. The filing history decision 0047 moved to Milestone 5.
 - `mart_filing_behaviour`: the filing behaviour result and each signal alone, one row per
   sample, computed through the library the analysis script uses, for the site to state.
 - Methodology section 6.2: the deadline rules and EDGAR's misdated records, the four

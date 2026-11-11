@@ -413,6 +413,7 @@ marts/
   bank_entity_events
   fct_bank_quarter
   fct_deposit_beta
+  fct_filing
   mart_bank_overview
   mart_cross_bank_comparison (Python model)
   mart_persistence_result (Python model)
@@ -553,6 +554,7 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-11-11 | `fct_filing` and `mart_filing_signal` added to 7.1: the filing history the bank explorer shows, and every filing signal of 6.2 with what followed it. |
 | 2026-11-10 | `mart_filing_behaviour` marked in 7.1 as a dbt Python model: the result of 6.2 and each signal alone, computed through the library the analysis uses. |
 | 2026-11-08 | Section 6.2 added: the filing behaviour analysis pre-registered before any outcome was computed — four signals dated by the filing that publishes them, excess deposit growth over the following year, and a permutation test within calendar quarters. See decision 0049. |
 | 2026-11-07 | `int_filing_timeliness` marked in 7.1 as a dbt Python model: it judges each report against its statutory deadline through the library the analysis uses. See decision 0048. |
