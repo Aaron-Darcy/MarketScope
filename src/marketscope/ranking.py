@@ -165,14 +165,14 @@ def bootstrap_interval(
     estimates.sort()
     tail = (1 - level) / 2
     return Interval(
-        low=_quantile(estimates, tail),
-        high=_quantile(estimates, 1 - tail),
+        low=quantile(estimates, tail),
+        high=quantile(estimates, 1 - tail),
         resamples=resamples,
         undefined=undefined,
     )
 
 
-def _quantile(ordered: Sequence[float], share: float) -> float:
+def quantile(ordered: Sequence[float], share: float) -> float:
     """Linear interpolation between order statistics, the convention numpy uses by default."""
     position = share * (len(ordered) - 1)
     lower = math.floor(position)

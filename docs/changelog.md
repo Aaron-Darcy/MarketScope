@@ -6,6 +6,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `mart_filing_signal`: every filing signal from 2009Q3 with the excess deposit growth of
+  the quarter it falls in. 300 events; those with no outcome, such as SVB's notice, are
+  kept and marked unscored.
+- `fct_filing`: one row per periodic report a member filed or announced late and never
+  filed, with its deadline, verdict, notice and amendments, and whether it covers the
+  member's last filed period. The filing history decision 0047 moved to Milestone 5.
+- `mart_filing_behaviour`: the filing behaviour result and each signal alone, one row per
+  sample, computed through the library the analysis script uses, for the site to state.
+- Methodology section 6.2: the deadline rules and EDGAR's misdated records, the four
+  signals, the outcome, the result and its limits. The result is reported as shown, with
+  the member interval that includes 0.5 beside it (decision 0050).
+- `analysis/milestone5/filing_behaviour.py`: the filing behaviour result on the plan of
+  specification 6.2, computed once. Across 2,739 member-quarters, 222 of them signalled at
+  45 members, a signalled member-quarter fares worse than an unsignalled one with
+  probability 0.533, one-sided p 0.026; the 95 percent interval over members is 0.478 to
+  0.585. Each signal alone and the correlation of excess filing days with deposit growth
+  are reported beside it, and every event is listed with its outcome.
+- `marketscope.filing_behaviour`: the signals, outcome and statistics of specification
+  6.2 — events dated by the filing that publishes them, excess deposit growth over the
+  following year with a failure ranked worst, the probability that a signalled
+  member-quarter fares worse, a permutation test within calendar quarters and a bootstrap
+  over members.
 - Specification 6.2: the filing behaviour analysis, pre-registered before any outcome was
   computed (decision 0049).
 - `int_filing_timeliness`: every 10-K and 10-Q a member filed, with its filer category,

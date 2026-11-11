@@ -283,3 +283,87 @@ models:
           no tier 1 quarter or no regulatory group.
       - name: averaging_basis
         description: The basis the group's Call Report averages reconcile to, where they do.
+
+  - name: mart_filing_behaviour
+    description: >
+      One row per sample of specification 6.2: the primary result on any of the four
+      filing signals, then each signal alone. Each carries the probability that a signalled
+      member-quarter's excess deposit growth falls below an unsignalled one's, the one-sided
+      permutation p-value within calendar quarters, and the interval from resampling
+      members, on the seed of decision 0049.
+    columns:
+      - name: sample
+        tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [any, T, A, R, D]
+      - name: member_quarters
+        tests: [not_null]
+      - name: statistic
+        description: P(signalled fares worse), ties counting half; 0.5 under no information.
+        tests: [not_null]
+      - name: p_value
+        tests: [not_null]
+      - name: interval_low
+        description: Lower bound of the 95 percent interval from resampling members.
+      - name: shown
+        description: Statistic above 0.5 with p below 0.05, the reading 6.2 fixes in advance.
+
+  - name: fct_filing
+    description: >
+      One row per 10-K and 10-Q a member filed, or announced late and never filed, with
+      its statutory deadline and verdict, the 12b-25 notice that delayed it and the
+      amendments that changed it (decision 0048). The filing history of the bank explorer.
+    columns:
+      - name: cik
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_bank')
+                field: cik
+      - name: period_end
+        tests: [not_null]
+      - name: accession_number
+        description: Null where the report was never filed.
+        tests: [unique]
+      - name: verdict
+        tests:
+          - accepted_values:
+              arguments:
+                values: [on_time, within_extension, late, not_filed]
+      - name: is_last_report
+        description: The report covers the member's last filed period.
+        tests: [not_null]
+
+  - name: mart_filing_signal
+    description: >
+      One row per filing signal of specification 6.2 from 2009Q3, dated by the filing that
+      publishes it, with the excess deposit growth of the member-quarter it falls in. An
+      event whose member-quarter has no outcome is kept and marked unscored.
+    columns:
+      - name: cik
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_bank')
+                field: cik
+      - name: signal
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [T, A, R, D]
+      - name: dated
+        tests: [not_null]
+      - name: excess_deposit_growth
+        description: >
+          Change in log total deposits over the window, less the median member's. Null where
+          the event is unscored or the member failed inside the window.
+      - name: failed_in_window
+        tests: [not_null]
+      - name: scored
+        tests: [not_null]

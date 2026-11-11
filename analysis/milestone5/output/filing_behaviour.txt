@@ -1,0 +1,37 @@
+Filing behaviour and subsequent deposit growth, as pre-registered in specification 6.2
+
+Window: member-quarters from 2009-09-30 to 2025-09-30, outcome to 2026-06-30
+Failures inside a window, ranked worst: 4
+
+Primary: any of the four signals
+  member-quarters 2,739, signalled 222 at 45 members
+  P(signalled fares worse): 0.533
+  one-sided permutation p (10,000 permutations within quarters): 0.0262
+  95% interval, members resampled (2,000 resamples, 0 undefined): 0.478 to 0.585
+  seed 20261108
+
+Filing behaviour carries early-warning information: shown. The statistic is above 0.5 with p below 0.05.
+
+Secondary, each signal alone, reported without a claim of its own:
+T  deadline breached or report never filed
+  member-quarters 2,739, signalled 18 at 8 members
+  P(signalled fares worse): 0.676
+  one-sided permutation p (10,000 permutations within quarters): 0.0054
+  95% interval, members resampled (2,000 resamples, 0 undefined): 0.511 to 0.815
+A  report amended
+  member-quarters 2,739, signalled 62 at 34 members
+  P(signalled fares worse): 0.539
+  one-sided permutation p (10,000 permutations within quarters): 0.1132
+  95% interval, members resampled (2,000 resamples, 0 undefined): 0.462 to 0.611
+R  headline figure restated by 1 percent or more
+  member-quarters 2,739, signalled 133 at 32 members
+  P(signalled fares worse): 0.532
+  one-sided permutation p (10,000 permutations within quarters): 0.0663
+  95% interval, members resampled (2,000 resamples, 0 undefined): 0.445 to 0.616
+D  filed a week or more beyond the filer's median
+  member-quarters 2,739, signalled 30 at 15 members
+  P(signalled fares worse): 0.550
+  one-sided permutation p (10,000 permutations within quarters): 0.1898
+  95% interval, members resampled (2,000 resamples, 0 undefined): 0.387 to 0.700
+
+Excess days against excess deposit growth, every report with four earlier to judge by: Spearman +0.004 across 2,711 reports (a negative value would mean later filing preceded weaker growth)

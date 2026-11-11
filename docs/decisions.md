@@ -2120,3 +2120,38 @@ filer's own habit is a signal beside it.
 not shown, with the number of events it rests on, rather than as evidence that filing
 behaviour carries nothing. The analysis reads the timeliness table, the revisions table
 and the deposit balances already in the warehouse, and adds no source.
+
+---
+
+## 0050 — Report the filing behaviour result as shown, with the member interval beside it
+
+**Date** 2026-11-10
+**Status** Accepted
+
+**Context.** The analysis of specification 6.2 was computed once, on the plan of 0049. The
+statistic is 0.533 and the one-sided permutation p-value 0.026, so by the rule fixed in
+advance the result is shown. The 95 percent interval from resampling members is 0.478 to
+0.585 and includes 0.5. The two disagree because they answer different questions. The
+permutation test asks whether signals land on weaker quarters more often than a random
+assignment within the same calendar quarter would; it treats member-quarters as
+exchangeable. The bootstrap asks how much the statistic moves when the members themselves
+are redrawn, and with 45 signalled members, a few of them carrying many events, it moves a
+great deal.
+
+**Decision.** The result is reported as shown, as the plan says, and the member interval
+is printed beside it everywhere the result appears, with a sentence saying it includes
+0.5. The deadline-breach signal, whose own interval clears 0.5, is reported as the
+signal that carries the result, without a claim of its own, as the plan requires of every
+single signal.
+
+**Alternatives.** Report the result as not shown because the interval includes 0.5. That
+changes the decision rule after seeing the result, which is what pre-registration exists to
+prevent; had the interval excluded 0.5 and the p-value missed, nobody would propose
+calling it shown. Report the breach signal as the headline. It was named secondary in
+advance, and among four secondary tests one clearing 0.05 is unremarkable.
+
+**Consequences.** The site states the result as weak and shows both figures. The
+methodology says that the cases the question was written about, SVB, PacWest and Discover,
+cannot be scored, since none has a deposit balance at the end of its window. A future
+version of the plan, if there is one, should name a test that respects clustering by
+member as the primary one; this one did not, and the interval shows why it matters.
