@@ -146,3 +146,11 @@ def test_two_reports_for_one_period_are_refused() -> None:
             ],
             LARGE_FLOATS,
         )
+
+
+def test_day_counts_are_whole_numbers_with_gaps_left_empty() -> None:
+    notice = report("10-Q", date(2023, 3, 31), date(2023, 5, 9), role="late_notice")
+    frame = filing_record([*ANNUALS, notice], LARGE_FLOATS)
+    for column in ("days_after_period", "days_past_deadline", "amendments"):
+        assert str(frame[column].dtype) == "Int64"
+    assert frame["days_after_period"].isna().sum() == 1
