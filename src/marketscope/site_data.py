@@ -36,6 +36,9 @@ SITE_TABLES: dict[str, tuple[str, ...]] = {
     "mart_cross_bank_comparison": ("cik",),
     "mart_persistence_result": ("sample",),
     "mart_recovered_beta": ("bank",),
+    "fct_filing": ("cik", "report_type", "period_end"),
+    "mart_filing_behaviour": ("sample",),
+    "mart_filing_signal": ("cik", "dated", "signal", "detail"),
 }
 
 

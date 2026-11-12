@@ -4,10 +4,13 @@ import type {
   BetaRow,
   ComparisonRow,
   EventRow,
+  FilingResultRow,
+  FilingRow,
   OverviewRow,
   QuarterRow,
   RecoveredRow,
   ResultRow,
+  SignalRow,
   Tables,
 } from './tables';
 
@@ -40,12 +43,23 @@ export interface Bank {
   readonly quarters: readonly QuarterRow[];
   readonly betas: Readonly<Partial<Record<CycleName, BetaRow>>>;
   readonly events: readonly EventRow[];
+  /** Every periodic report, oldest first. */
+  readonly filings: readonly FilingRow[];
+  /** Every filing signal of specification 6.2, oldest first. */
+  readonly signals: readonly SignalRow[];
 }
 
 export type SampleCode = 'headline' | 'R1' | 'R2' | 'R3' | 'R4' | 'R4+recovered';
 
 export interface Result extends ResultRow {
   readonly sample: SampleCode;
+  readonly label: string;
+}
+
+export type FilingSampleCode = 'any' | 'T' | 'A' | 'R' | 'D';
+
+export interface FilingResult extends FilingResultRow {
+  readonly sample: FilingSampleCode;
   readonly label: string;
 }
 
@@ -63,6 +77,10 @@ export interface Site {
   readonly headline: Result;
   readonly recovered: readonly RecoveredRow[];
   readonly quarters: readonly QuarterRow[];
+  readonly filingResults: readonly FilingResult[];
+  readonly filingPrimary: FilingResult;
+  readonly signals: readonly SignalRow[];
+  readonly filings: readonly FilingRow[];
 }
 
 /** A data inconsistency across tables that the pages cannot present honestly. */
@@ -78,6 +96,20 @@ const SAMPLE_LABELS: Readonly<Record<SampleCode, string>> = {
   R4: 'R4: SVB added',
   'R4+recovered': 'R4 + First Republic, Signature',
 };
+
+const FILING_SAMPLE_LABELS: Readonly<Record<FilingSampleCode, string>> = {
+  any: 'Any signal',
+  T: 'Deadline breached',
+  A: 'Report amended',
+  R: 'Figure restated',
+  D: 'Filed late for the filer',
+};
+
+const FILING_SAMPLE_ORDER: readonly FilingSampleCode[] = ['any', 'T', 'A', 'R', 'D'];
+
+function isFilingSampleCode(value: string): value is FilingSampleCode {
+  return value in FILING_SAMPLE_LABELS;
+}
 
 const SAMPLE_ORDER: readonly SampleCode[] = ['headline', 'R1', 'R2', 'R3', 'R4', 'R4+recovered'];
 
@@ -144,6 +176,8 @@ export function buildSite(tables: Tables): Site {
   const quarters = groupByCik(tables.fct_bank_quarter);
   const betas = groupByCik(tables.fct_deposit_beta);
   const events = groupByCik(tables.bank_entity_events);
+  const filings = groupByCik(tables.fct_filing);
+  const signals = groupByCik(tables.mart_filing_signal);
 
   const banks = tables.dim_bank.map((row): Bank => {
     const overview = overviews.get(row.cik);
@@ -179,6 +213,11 @@ export function buildSite(tables: Tables): Site {
       ),
       betas: cycleBetas,
       events: (events.get(row.cik) ?? []).sort((a, b) => a.event_date.localeCompare(b.event_date)),
+      filings: (filings.get(row.cik) ?? []).sort(
+        (a, b) =>
+          a.period_end.localeCompare(b.period_end) || a.report_type.localeCompare(b.report_type),
+      ),
+      signals: (signals.get(row.cik) ?? []).sort((a, b) => a.dated.localeCompare(b.dated)),
     };
   });
   const known = new Set(tables.dim_bank.map((row) => row.cik));
@@ -188,6 +227,8 @@ export function buildSite(tables: Tables): Site {
     ['fct_bank_quarter', quarters.keys()],
     ['fct_deposit_beta', betas.keys()],
     ['bank_entity_events', events.keys()],
+    ['fct_filing', filings.keys()],
+    ['mart_filing_signal', signals.keys()],
   ] as const) {
     for (const cik of ciks) {
       if (!known.has(cik))
@@ -225,6 +266,15 @@ export function buildSite(tables: Tables): Site {
   const headline = results.find((result) => result.sample === 'headline');
   if (!headline) throw new ModelError('mart_persistence_result has no headline row');
 
+  const filingResults = tables.mart_filing_behaviour
+    .map((row): FilingResult => {
+      if (!isFilingSampleCode(row.sample)) throw new ModelError(`unknown sample ${row.sample}`);
+      return { ...row, sample: row.sample, label: FILING_SAMPLE_LABELS[row.sample] };
+    })
+    .sort((a, b) => FILING_SAMPLE_ORDER.indexOf(a.sample) - FILING_SAMPLE_ORDER.indexOf(b.sample));
+  const filingPrimary = filingResults.find((result) => result.sample === 'any');
+  if (!filingPrimary) throw new ModelError('mart_filing_behaviour has no primary row');
+
   return {
     banks,
     bankByCik: new Map(banks.map((bank) => [bank.cik, bank])),
@@ -234,6 +284,10 @@ export function buildSite(tables: Tables): Site {
     headline,
     recovered: tables.mart_recovered_beta,
     quarters: tables.fct_bank_quarter,
+    filingResults,
+    filingPrimary,
+    signals: tables.mart_filing_signal,
+    filings: tables.fct_filing,
   };
 }
 
