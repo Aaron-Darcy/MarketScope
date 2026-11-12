@@ -196,6 +196,10 @@ def filing_record(filings: list[Filing], floats: dict[int, list[FloatReport]]) -
             rows.append(row)
 
     frame = pd.DataFrame(rows, columns=list(RECORD_COLUMNS))
+    # A count of days is whole; pandas would hold a column with any missing value as floats,
+    # and the warehouse would type it DOUBLE.
+    for column in ("days_after_period", "days_past_deadline", "amendments"):
+        frame[column] = frame[column].astype("Int64")
     duplicated = frame.duplicated(["cik", "report_type", "period_end"], keep=False)
     if duplicated.any():
         repeated = frame.loc[duplicated, ["cik", "report_type", "period_end"]]
