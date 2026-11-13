@@ -119,6 +119,25 @@ describe('the committed export', () => {
     ]);
   });
 
+  it('carries the pre-registered filing behaviour result', () => {
+    const primary = site.filingPrimary;
+    expect(primary.member_quarters).toBe(2739);
+    expect(primary.signalled).toBe(222);
+    expect(primary.statistic.toFixed(3)).toBe('0.533');
+    expect(primary.p_value.toFixed(3)).toBe('0.026');
+    expect(primary.interval_low.toFixed(3)).toBe('0.478');
+    expect(primary.shown).toBe(true);
+    expect(site.filingResults.map((r) => r.sample)).toEqual(['any', 'T', 'A', 'R', 'D']);
+  });
+
+  it('gives every bank its filing history', () => {
+    expect(site.banks.every((bank) => bank.filings.length > 0)).toBe(true);
+    const svb = site.banks.find((bank) => bank.name.startsWith('SVB'));
+    const unfiled = svb?.filings.filter((filing) => filing.verdict === 'not_filed');
+    expect(unfiled?.map((filing) => filing.period_end)).toEqual(['2023-03-31']);
+    expect(site.signals).toHaveLength(300);
+  });
+
   it('builds a peer band only where enough banks report', () => {
     const band = peerBand(site.quarters);
     expect(band.every((p) => p.banks >= 10 && p.low <= p.median && p.median <= p.high)).toBe(true);
@@ -159,6 +178,21 @@ describe('inconsistent tables', () => {
       ),
     };
     expect(() => buildSite(broken)).toThrow('no headline row');
+  });
+
+  it('are refused when the filing result has no primary row', () => {
+    const broken = {
+      ...tables,
+      mart_filing_behaviour: tables.mart_filing_behaviour.filter((r) => r.sample !== 'any'),
+    };
+    expect(() => buildSite(broken)).toThrow('mart_filing_behaviour has no primary row');
+  });
+
+  it('are refused when a filing belongs to no bank', () => {
+    const [first, ...rest] = tables.fct_filing;
+    if (!first) throw new Error('no filings');
+    const broken = { ...tables, fct_filing: [{ ...first, cik: 1 }, ...rest] };
+    expect(() => buildSite(broken)).toThrow('fct_filing holds CIK 1, absent from dim_bank');
   });
 });
 

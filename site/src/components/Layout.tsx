@@ -10,7 +10,8 @@ const NAV = [
   { to: '/', label: 'Overview', end: true },
   { to: '/banks', label: 'Banks', end: false },
   { to: '/comparison', label: 'Comparison', end: false },
-  { to: '/persistence', label: 'Case study', end: false },
+  { to: '/persistence', label: 'Persistence', end: false },
+  { to: '/filings', label: 'Filings', end: false },
 ] as const;
 
 function Logo() {

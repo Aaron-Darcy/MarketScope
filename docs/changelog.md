@@ -6,6 +6,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- The filing behaviour case study at `/filings`: how many reports met their deadline,
+  each 10-Q's filing day against the deadline it was held to, the plan, the result with
+  its member interval beside it, each signal alone, every missed deadline with what
+  followed it, and what the measure cannot see. The navigation names the two case studies
+  Persistence and Filings.
+- The export carries `fct_filing`, `mart_filing_behaviour` and `mart_filing_signal`, twelve
+  tables in all, and the site decodes them: each bank carries its filing history and its
+  filing signals, and the site carries the filing behaviour result. Tests hold the decoded
+  result to the figures methodology 6.2 reports.
 - `mart_filing_signal`: every filing signal from 2009Q3 with the excess deposit growth of
   the quarter it falls in. 300 events; those with no outcome, such as SVB's notice, are
   kept and marked unscored.
