@@ -7,6 +7,7 @@ import { Layout } from './components/Layout';
 import { BankPage } from './pages/BankPage';
 import { Banks } from './pages/Banks';
 import { Comparison } from './pages/Comparison';
+import { Filings } from './pages/Filings';
 import { NotFound } from './pages/NotFound';
 import { Overview } from './pages/Overview';
 import { Persistence } from './pages/Persistence';
@@ -22,6 +23,7 @@ const router = createBrowserRouter(
         { path: 'banks/:cik', element: <BankPage /> },
         { path: 'comparison', element: <Comparison /> },
         { path: 'persistence', element: <Persistence /> },
+        { path: 'filings', element: <Filings /> },
         { path: '*', element: <NotFound /> },
       ],
     },
