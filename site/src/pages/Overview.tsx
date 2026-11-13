@@ -223,6 +223,11 @@ export function Overview() {
               </li>
               <li>Anything about failure or distress.</li>
               <li>
+                A dependable warning from filings. A late, amended or restated report comes before
+                weaker deposit growth only slightly more often than chance would have it:{' '}
+                {site.filingPrimary.statistic.toFixed(2)} against 0.50.
+              </li>
+              <li>
                 That beta levels carry over between cycles, or that deposit betas are a new idea.
               </li>
             </ul>
@@ -249,6 +254,13 @@ export function Overview() {
           <Link to="/persistence" className="card explore-card">
             <h3>Persistence case study</h3>
             <p>The plan, the test, the checks and what it does not show.</p>
+            <span className="text-link">
+              Read it <Icon name="arrow" size={14} />
+            </span>
+          </Link>
+          <Link to="/filings" className="card explore-card">
+            <h3>Filing behaviour</h3>
+            <p>Whether late filings and restatements come before depositors leave.</p>
             <span className="text-link">
               Read it <Icon name="arrow" size={14} />
             </span>
