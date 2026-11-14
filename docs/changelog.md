@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- Each bank page carries its filing history, as specification 8 asks of the bank explorer
+  and decision 0047 carried into Milestone 5: every 10-K and 10-Q from 2009 with its
+  filing day against its deadline, a verdict, a link to the filing on EDGAR, and the
+  signals of the filing behaviour study it carries. The table opens on the notable reports
+  and can show all of them.
 - The filing behaviour case study at `/filings`: how many reports met their deadline,
   each 10-Q's filing day against the deadline it was held to, the plan, the result with
   its member interval beside it, each signal alone, every missed deadline with what
