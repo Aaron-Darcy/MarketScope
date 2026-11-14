@@ -4,15 +4,16 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
   daysBetween,
+  filingHistory,
   isBreach,
   quarterlyFilingPoints,
   signalsOfKind,
   timelinessSummary,
   verdictLabel,
 } from './filings';
-import { buildSite, ModelError, type Site } from './model';
+import { buildSite, ModelError, type Bank, type Site } from './model';
 import { readTables } from './parquet';
-import type { FilingRow } from './tables';
+import type { FilingRow, SignalRow } from './tables';
 
 const BASE: FilingRow = {
   cik: 1,
@@ -64,6 +65,57 @@ describe('daysBetween', () => {
   });
 });
 
+function signal(kind: string, dated: string, detail: string): SignalRow {
+  return {
+    cik: 1,
+    signal: kind,
+    dated,
+    quarter: dated,
+    detail,
+    excess_deposit_growth: 0,
+    failed_in_window: false,
+    scored: true,
+  };
+}
+
+describe('filingHistory', () => {
+  // Two reports filed the same day, as Santander filed its 2016Q2 10-Q and a 10-K/A for
+  // 2015 on 8 December 2016. The amendment is the 10-K's; the delay is the 10-Q's.
+  const quarterly: FilingRow = {
+    ...BASE,
+    period_end: '2016-06-30',
+    filing_date: '2016-12-08',
+    verdict: 'late',
+  };
+  const annual: FilingRow = {
+    ...BASE,
+    report_type: '10-K',
+    period_end: '2015-12-31',
+    filing_date: '2016-04-14',
+    amendments: 1,
+    first_amendment_date: '2016-12-08',
+  };
+  const bank = {
+    filings: [quarterly, annual],
+    signals: [
+      signal('A', '2016-12-08', '10-K for 2015-12-31'),
+      signal('D', '2016-12-08', '10-Q for 2016-06-30'),
+      signal('R', '2016-12-08', 'NetIncomeLoss'),
+    ],
+  } as unknown as Bank;
+
+  it('reads breaches and amendments from the report itself', () => {
+    const [q, k] = filingHistory(bank);
+    expect(q?.signals).toEqual(['T', 'R', 'D']);
+    expect(k?.signals).toEqual(['A']);
+  });
+
+  it('leaves a report with no signal out of the notable ones', () => {
+    const quiet = { filings: [BASE], signals: [] } as unknown as Bank;
+    expect(filingHistory(quiet).map((row) => row.notable)).toEqual([false]);
+  });
+});
+
 describe('the committed export', () => {
   let site: Site;
 
@@ -92,5 +144,18 @@ describe('the committed export', () => {
     const breaches = signalsOfKind(site.banks, 'T');
     expect(breaches).toHaveLength(21);
     expect(breaches[0]?.bank.name).toMatch(/Flagstar/);
+  });
+
+  it('gives a bank its reports from 2009 with the signals they carry', () => {
+    const santander = site.banks.find((bank) => bank.name.startsWith('Santander'));
+    if (!santander) throw new Error('no Santander');
+    const history = filingHistory(santander);
+    expect(history.every((row) => row.filing.period_end >= '2009-01-01')).toBe(true);
+    const periods = history.map((row) => row.filing.period_end);
+    expect(periods).toEqual([...periods].sort().reverse());
+    const late = history.find((row) => row.filing.period_end === '2016-06-30');
+    expect(late?.filing.verdict).toBe('late');
+    expect(late?.notable).toBe(true);
+    expect(late?.signals).toContain('T');
   });
 });

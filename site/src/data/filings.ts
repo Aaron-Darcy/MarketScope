@@ -107,3 +107,41 @@ export function signalsOfKind(banks: readonly Bank[], kind: string): SignalEvent
     )
     .sort((a, b) => b.signal.dated.localeCompare(a.signal.dated));
 }
+
+/** From the first XBRL filings, the period the filing behaviour study begins. */
+export const HISTORY_FROM = '2009-01-01';
+
+export interface HistoryRow {
+  readonly filing: FilingRow;
+  /** Missed its deadline, was amended, or carries a signal of specification 6.2. */
+  readonly notable: boolean;
+  readonly signals: readonly string[];
+}
+
+/**
+ * A bank's reports from 2009, newest first. A breach and an amendment are read from the
+ * report itself, and a late filing for the bank from the report its signal names. A
+ * restatement belongs to the filing that made it, so it is matched on the day the report
+ * was filed.
+ */
+export function filingHistory(bank: Bank): HistoryRow[] {
+  const restatedOn = new Set(bank.signals.filter((s) => s.signal === 'R').map((s) => s.dated));
+  const delayed = new Set(bank.signals.filter((s) => s.signal === 'D').map((s) => s.detail));
+  return bank.filings
+    .filter((filing) => filing.period_end >= HISTORY_FROM)
+    .map((filing) => {
+      const restated = filing.filing_date !== null && restatedOn.has(filing.filing_date);
+      const signals = [
+        ...(isBreach(filing) ? ['T'] : []),
+        ...(filing.amendments > 0 ? ['A'] : []),
+        ...(restated ? ['R'] : []),
+        ...(delayed.has(`${filing.report_type} for ${filing.period_end}`) ? ['D'] : []),
+      ];
+      return { filing, signals, notable: signals.length > 0 };
+    })
+    .sort(
+      (a, b) =>
+        b.filing.period_end.localeCompare(a.filing.period_end) ||
+        a.filing.report_type.localeCompare(b.filing.report_type),
+    );
+}
