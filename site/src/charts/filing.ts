@@ -1,4 +1,10 @@
-import type { FilingPoint } from '../data/filings';
+import {
+  daysBetween,
+  isBreach,
+  verdictLabel,
+  type FilingPoint,
+  type HistoryRow,
+} from '../data/filings';
 import { pValue, quarterLabel } from '../data/format';
 import type { FilingResult } from '../data/model';
 import { baseOption, itemTooltip, legend, tooltipBase, tooltipHtml, valueX, valueY } from './base';
@@ -184,6 +190,73 @@ export function filingForest(results: readonly FilingResult[], theme: ChartTheme
         ],
       },
       { grid: { left: 150, right: 12 }, yAxis: { axisLabel: { fontSize: 11 } } },
+    ),
+  };
+}
+
+/** One bank's days from period end to each report, its deadline beneath, breaches marked. */
+export function bankFilingDays(rows: readonly HistoryRow[], theme: ChartTheme): Built {
+  const filed = [...rows]
+    .filter((row) => row.filing.days_after_period !== null)
+    .sort((a, b) => a.filing.period_end.localeCompare(b.filing.period_end));
+  const series = (type: string, breached: boolean) =>
+    filed.filter((row) => row.filing.report_type === type && isBreach(row.filing) === breached);
+  const groups = [
+    series('10-Q', false),
+    series('10-K', false),
+    [...series('10-Q', true), ...series('10-K', true)],
+  ];
+  const names = ['10-Q', '10-K', 'Deadline missed'];
+  const colours = [theme.blue, theme.aqua, theme.orange];
+
+  return {
+    option: withNarrow(
+      {
+        ...baseOption(theme),
+        grid: { left: 56, right: 20, top: 16, bottom: 72 },
+        legend: legend(theme, names),
+        tooltip: {
+          ...tooltipBase(theme),
+          trigger: 'item',
+          formatter: itemTooltip((s, i) => {
+            const row = groups[s]?.[i];
+            if (!row) return null;
+            const { filing } = row;
+            const lines = [
+              { label: 'days after the period', value: String(filing.days_after_period) },
+            ];
+            if (filing.deadline !== null) {
+              lines.push({
+                label: 'days allowed',
+                value: String(daysBetween(filing.period_end, filing.deadline)),
+              });
+            }
+            return tooltipHtml(
+              `${filing.report_type} for ${quarterLabel(filing.period_end)}`,
+              lines,
+              verdictLabel(filing),
+            );
+          }),
+        },
+        xAxis: valueX(theme, { min: 2009, max: 2027, format: (v: number) => String(v) }),
+        yAxis: valueY(theme, { name: 'Days from period end', min: 20, gap: 40 }),
+        series: groups.map((group, index) => ({
+          name: names[index],
+          type: 'scatter' as const,
+          symbolSize: index === 2 ? 10 : 7,
+          itemStyle: {
+            color: colours[index],
+            borderColor: theme.surface,
+            borderWidth: index === 2 ? 1.5 : 0,
+          },
+          data: group.map((row) => [
+            yearFraction(row.filing.period_end),
+            row.filing.days_after_period ?? 0,
+          ]),
+          z: index === 2 ? 3 : 2,
+        })),
+      },
+      { grid: { left: 44, right: 8 } },
     ),
   };
 }

@@ -1602,6 +1602,14 @@ a.card:hover {
   color: rgba(255, 255, 255, 0.55);
 }
 
+/* Filing history */
+
+.table-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 24px 0 12px;
+}
+
 /* Responsive */
 
 @media (max-width: 1000px) {
