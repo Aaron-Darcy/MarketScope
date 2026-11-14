@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { useSite } from '../app/site';
 import { useChartTheme } from '../app/theme';
 import { costAgainstPolicy, depositsArea, peerStrip, tierStrip } from '../charts/bank';
+import { FilingHistory } from '../components/FilingHistory';
 import { Icon } from '../components/Icon';
 import { filingUrl } from '../components/links';
 import { ChartCard, Meter, Section, Stat, StatusPill, useDocumentTitle } from '../components/ui';
@@ -235,6 +236,21 @@ function BankView({ site, bank }: { readonly site: Site; readonly bank: Bank }) 
       </Section>
 
       <Section
+        eyebrow="Filings"
+        title="Filing history"
+        intro={
+          <p>
+            Every 10-K and 10-Q since 2009, against the deadline its size set. Notable reports
+            missed their deadline, were amended, or carry a signal of the{' '}
+            <Link to="/filings">filing behaviour study</Link>.
+          </p>
+        }
+      >
+        <FilingHistory bank={bank} />
+      </Section>
+
+      <Section
+        tint
         eyebrow="Corporate events"
         title="Mergers, exits and failures"
         intro={

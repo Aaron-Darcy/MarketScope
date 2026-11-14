@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
   daysBetween,
+  filingHistory,
   isBreach,
   quarterlyFilingPoints,
   signalsOfKind,
@@ -92,5 +93,18 @@ describe('the committed export', () => {
     const breaches = signalsOfKind(site.banks, 'T');
     expect(breaches).toHaveLength(21);
     expect(breaches[0]?.bank.name).toMatch(/Flagstar/);
+  });
+
+  it('gives a bank its reports from 2009 with the signals they carry', () => {
+    const santander = site.banks.find((bank) => bank.name.startsWith('Santander'));
+    if (!santander) throw new Error('no Santander');
+    const history = filingHistory(santander);
+    expect(history.every((row) => row.filing.period_end >= '2009-01-01')).toBe(true);
+    const periods = history.map((row) => row.filing.period_end);
+    expect(periods).toEqual([...periods].sort().reverse());
+    const late = history.find((row) => row.filing.period_end === '2016-06-30');
+    expect(late?.filing.verdict).toBe('late');
+    expect(late?.notable).toBe(true);
+    expect(late?.signals).toContain('T');
   });
 });
