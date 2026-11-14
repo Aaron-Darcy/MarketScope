@@ -114,6 +114,48 @@ export const martRecoveredBeta = {
   test_end: required('date'),
 } satisfies TableSpec;
 
+export const fctFiling = {
+  cik: required('integer'),
+  report_type: required('string'),
+  period_end: required('date'),
+  accession_number: nullable('string'),
+  filing_date: nullable('date'),
+  days_after_period: nullable('integer'),
+  filer_category: nullable('string'),
+  deadline: nullable('date'),
+  verdict: nullable('string'),
+  days_past_deadline: nullable('integer'),
+  notice_filing_date: nullable('date'),
+  amendments: required('integer'),
+  first_amendment_date: nullable('date'),
+  unjudged_reason: nullable('string'),
+  is_last_report: required('boolean'),
+} satisfies TableSpec;
+
+export const martFilingBehaviour = {
+  sample: required('string'),
+  description: required('string'),
+  member_quarters: required('integer'),
+  signalled: required('integer'),
+  members_signalled: required('integer'),
+  statistic: required('number'),
+  p_value: required('number'),
+  interval_low: required('number'),
+  interval_high: required('number'),
+  shown: required('boolean'),
+} satisfies TableSpec;
+
+export const martFilingSignal = {
+  cik: required('integer'),
+  signal: required('string'),
+  dated: required('date'),
+  quarter: required('date'),
+  detail: required('string'),
+  excess_deposit_growth: nullable('number'),
+  failed_in_window: required('boolean'),
+  scored: required('boolean'),
+} satisfies TableSpec;
+
 export const TABLES = {
   dim_bank: dimBank,
   dim_rate_cycle: dimRateCycle,
@@ -124,6 +166,9 @@ export const TABLES = {
   mart_cross_bank_comparison: martCrossBankComparison,
   mart_persistence_result: martPersistenceResult,
   mart_recovered_beta: martRecoveredBeta,
+  fct_filing: fctFiling,
+  mart_filing_behaviour: martFilingBehaviour,
+  mart_filing_signal: martFilingSignal,
 } as const;
 
 export type TableName = keyof typeof TABLES;
@@ -139,3 +184,6 @@ export type OverviewRow = RowOf<typeof martBankOverview>;
 export type ComparisonRow = RowOf<typeof martCrossBankComparison>;
 export type ResultRow = RowOf<typeof martPersistenceResult>;
 export type RecoveredRow = RowOf<typeof martRecoveredBeta>;
+export type FilingRow = RowOf<typeof fctFiling>;
+export type FilingResultRow = RowOf<typeof martFilingBehaviour>;
+export type SignalRow = RowOf<typeof martFilingSignal>;
