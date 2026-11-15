@@ -2155,3 +2155,30 @@ methodology says that the cases the question was written about, SVB, PacWest and
 cannot be scored, since none has a deposit balance at the end of its window. A future
 version of the plan, if there is one, should name a test that respects clustering by
 member as the primary one; this one did not, and the interval shows why it matters.
+
+---
+
+## 0051 — Leave `int_bank_universe` out of the warehouse
+
+**Date** 2026-11-15
+**Status** Accepted. Amends the layout of 0024.
+
+**Context.** Specification 7.1 has listed `int_bank_universe` since version 1.0, written when
+membership was to be decided in SQL from SIC codes. Decision 0015 moved membership to four
+reported-behaviour rules and 0018 to a seed committed from `analysis/universe/build_universe.py`,
+which applies them in Python against the frames endpoint and is rerun only deliberately.
+Since then the universe has reached the warehouse as `raw.universe`, been joined to registrant
+metadata in `stg_sec__submissions`, and been given its exits and acquisitions in `dim_bank`.
+Nothing has needed a model between the last two.
+
+**Decision.** `int_bank_universe` is not built and leaves the model layout. `dim_bank` is the
+member dimension every mart joins to.
+
+**Alternatives.** Build it as a pass-through so the layout matches the specification as
+written: a model with no logic of its own is a second name for the same rows. Move the
+membership rules into it: they need the frames endpoint across every filer, not the 51 the
+warehouse holds, so they cannot run on the warehouse at all.
+
+**Consequences.** The rules that decide membership stay outside dbt, in a script whose
+output is reviewed when committed (0018). `dbt docs` shows the universe entering at
+`raw.universe` and nowhere being recomputed.
