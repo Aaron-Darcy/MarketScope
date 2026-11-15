@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `dim_date`: one row per calendar quarter from 2008Q2 to 2026Q2, with the study cycle each
+  falls in and the policy rate, for coverage by year and cycle on the data health page.
 - Each bank page carries its filing history, as specification 8 asks of the bank explorer
   and decision 0047 carried into Milestone 5: every 10-K and 10-Q from 2009 with its
   filing day against its deadline, a verdict, a link to the filing on EDGAR, and the

@@ -367,3 +367,20 @@ models:
         tests: [not_null]
       - name: scored
         tests: [not_null]
+
+  - name: dim_date
+    description: >
+      One row per calendar quarter from the panel's first to its last, with the study cycle
+      it falls in and the quarterly average federal funds rate. Quarterly because every
+      fact, beta and filing signal is keyed on a calendar quarter end.
+    columns:
+      - name: quarter_end
+        tests: [unique, not_null]
+      - name: quarter_label
+        tests: [unique, not_null]
+      - name: cycle_name
+        description: The study cycle the quarter falls in, inclusive of both ends; null outside both.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [calibration, test]
