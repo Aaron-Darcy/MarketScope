@@ -18,3 +18,7 @@ models:
     staging:
       +materialized: view
       +schema: staging
+
+# Test results are kept in the warehouse for the data health page (decision 0052).
+on-run-end:
+  - "{{ record_test_results(results) }}"

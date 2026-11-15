@@ -2182,3 +2182,34 @@ warehouse holds, so they cannot run on the warehouse at all.
 **Consequences.** The rules that decide membership stay outside dbt, in a script whose
 output is reviewed when committed (0018). `dbt docs` shows the universe entering at
 `raw.universe` and nowhere being recomputed.
+
+---
+
+## 0052 — Record dbt test results in the warehouse from a run hook
+
+**Date** 2026-11-15
+**Status** Accepted
+
+**Context.** Specification 8's data health page shows test results, and Milestone 5 exits
+when tests are green and coverage is published. dbt reports results to the console and to
+`target/run_results.json`, which is overwritten by every invocation, so a build of one model
+leaves a file that describes only that model's tests. The site reads only the committed
+export (0044), which reads only the warehouse.
+
+**Decision.** A macro, `record_test_results`, runs at the end of every dbt invocation and
+replaces the rows of `dbt_test_results` for the tests that ran: name, status, severity,
+failing rows, the models the test reads, and the invocation that produced it. Tests that did
+not run keep their last row. The table is not a model, since a model is built during the run
+and would always describe the run before.
+
+**Alternatives.** Read `run_results.json` in the export: it describes the last invocation
+only, so exporting after a partial build would publish a handful of tests as the whole
+suite. A dbt package that records run artefacts, such as Elementary: it adds a schema of its
+own tables and a dependency for one table's worth of information. `store_failures`: it keeps
+the failing rows of each test, not the outcome of those that pass.
+
+**Consequences.** The table survives `dbt build --full-refresh`, since dbt does not own it,
+and a test that is deleted keeps its last row until the table is cleared; the export takes
+only tests the current project defines. Run times are kept in the warehouse and not
+published, since the export is committed later than the build and a time on the site would
+date the build, not the page.
