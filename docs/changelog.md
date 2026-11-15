@@ -4,6 +4,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ## [Unreleased]
 
+### Added
+
+- `dbt_test_results`, written by a run hook at the end of every dbt invocation: the latest
+  outcome of every data test, for the data health page (decision 0052).
+
 ### Removed
 
 - `int_bank_universe` from the specification's model layout. It was never built: the
