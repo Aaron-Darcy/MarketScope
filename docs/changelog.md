@@ -4,6 +4,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ## [Unreleased]
 
+### Removed
+
+- `int_bank_universe` from the specification's model layout. It was never built: the
+  universe arrives as a committed seed and `dim_bank` is the member dimension (decision
+  0051).
+
 ### Added
 
 - `dim_date`: one row per calendar quarter from 2008Q2 to 2026Q2, with the study cycle each
