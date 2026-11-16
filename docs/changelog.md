@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- Freshness checks on the SEC, FRED and BankFind sources, each dated by the data rather than
+  the load: the newest filing, observation or Call Report quarter, with thresholds set by
+  how often each source publishes. `dbt source freshness` runs them. The FFIEC archives
+  cover a fixed set of quarters and are not checked.
 - `dbt_test_results`, written by a run hook at the end of every dbt invocation: the latest
   outcome of every data test, for the data health page (decision 0052).
 
