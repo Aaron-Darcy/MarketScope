@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `mart_pipeline_status`: one row per raw source with its last load, row count, span of
+  data and the lag from its newest data to the load.
 - Freshness checks on the SEC, FRED and BankFind sources, each dated by the data rather than
   the load: the newest filing, observation or Call Report quarter, with thresholds set by
   how often each source publishes. `dbt source freshness` runs them. The FFIEC archives

@@ -420,6 +420,7 @@ marts/
   mart_filing_behaviour     (Python model)
   mart_filing_signal        (Python model)
   mart_data_quality
+  mart_pipeline_status
 ```
 
 `int_deposit_cost` is a dbt Python model that resolves each bank-quarter through the
@@ -554,6 +555,7 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-11-16 | `mart_pipeline_status` added to 7.1: each source's last load, rows and span of data, for the data health page. |
 | 2026-11-15 | `int_bank_universe` leaves 7.1: membership is decided outside the warehouse and committed as a seed (decision 0018), and `dim_bank` is the member dimension. `dim_date` is built at the quarterly grain of the panel. See decision 0051. |
 | 2026-11-11 | `fct_filing` and `mart_filing_signal` added to 7.1: the filing history the bank explorer shows, and every filing signal of 6.2 with what followed it. |
 | 2026-11-10 | `mart_filing_behaviour` marked in 7.1 as a dbt Python model: the result of 6.2 and each signal alone, computed through the library the analysis uses. |
