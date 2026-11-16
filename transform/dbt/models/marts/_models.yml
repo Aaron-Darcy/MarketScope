@@ -384,3 +384,32 @@ models:
           - accepted_values:
               arguments:
                 values: [calibration, test]
+
+  - name: mart_pipeline_status
+    description: >
+      One row per raw source: the date it was last loaded, the rows it holds and the span of
+      data it covers, dated by the data as its freshness check is. The lag is from the newest
+      data to the load, not to today, since the site reads a committed export.
+    columns:
+      - name: source
+        tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - sec_facts
+                  - sec_filings
+                  - sec_registrants
+                  - fred_observations
+                  - fdic_financials
+                  - ffiec_call_items
+                  - universe
+      - name: description
+        tests: [not_null]
+      - name: loaded_on
+        tests: [not_null]
+      - name: rows
+        tests: [not_null]
+      - name: lag_at_load_days
+        description: Days from the newest data to the load. Null for a source with no data dates.
