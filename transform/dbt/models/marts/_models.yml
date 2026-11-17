@@ -431,3 +431,18 @@ models:
                 values: ['1', '2', '3', 'X', none]
       - name: bank_quarters
         tests: [not_null]
+
+  - name: mart_edgar_coverage
+    description: >
+      The largest fifty US depository groups by FDIC data, each placed as reachable in EDGAR,
+      a foreign banking organisation, or a group with no registered securities, from the
+      committed reference audit (decision 0016). The two counts specification 4 publishes.
+    columns:
+      - name: rank
+        tests: [unique, not_null]
+      - name: coverage
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [reachable, foreign_banking_organisation, no_registered_securities]

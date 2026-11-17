@@ -102,3 +102,20 @@ sources:
             tests: [not_null]
       - name: ingest_log
         description: Row count and load time per raw table, for run-on-run change detection.
+
+  - name: analysis
+    description: >
+      Outputs of the analysis scripts, committed to the repository and read from disk rather
+      than loaded, since each is the reviewed record of a deliberate run.
+    meta:
+      external_location: "../../analysis/universe/output/{name}.csv"
+    tables:
+      - name: reference_audit
+        description: >
+          The largest fifty US depository groups by FDIC data with how EDGAR reaches each,
+          written by analysis/universe/reference_audit.py (decision 0016).
+        columns:
+          - name: rank
+            tests: [unique, not_null]
+          - name: reachability
+            tests: [not_null]
