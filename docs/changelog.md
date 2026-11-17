@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `mart_data_quality`: bank-quarters by comparability tier and calendar year, the coverage
+  specification 3.1 publishes, with quarters that resolve a balance and no cost counted
+  rather than dropped. A test holds the counts to the fact table.
 - `mart_pipeline_status`: one row per raw source with its last load, row count, span of
   data and the lag from its newest data to the load.
 - Freshness checks on the SEC, FRED and BankFind sources, each dated by the data rather than
