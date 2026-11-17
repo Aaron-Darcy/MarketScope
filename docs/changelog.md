@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `mart_edgar_coverage`: the largest fifty depository groups by FDIC data with how EDGAR
+  reaches each, read from the committed reference audit through a dbt source on the file:
+  40 reachable, 7 foreign banking organisations, 3 with no registered securities.
 - `mart_data_quality`: bank-quarters by comparability tier and calendar year, the coverage
   specification 3.1 publishes, with quarters that resolve a balance and no cost counted
   rather than dropped. A test holds the counts to the fact table.
