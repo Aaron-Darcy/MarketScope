@@ -6,6 +6,31 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `mart_edgar_coverage`: the largest fifty depository groups by FDIC data with how EDGAR
+  reaches each, read from the committed reference audit through a dbt source on the file:
+  40 reachable, 7 foreign banking organisations, 3 with no registered securities.
+- `mart_data_quality`: bank-quarters by comparability tier and calendar year, the coverage
+  specification 3.1 publishes, with quarters that resolve a balance and no cost counted
+  rather than dropped. A test holds the counts to the fact table.
+- `mart_pipeline_status`: one row per raw source with its last load, row count, span of
+  data and the lag from its newest data to the load.
+- Freshness checks on the SEC, FRED and BankFind sources, each dated by the data rather than
+  the load: the newest filing, observation or Call Report quarter, with thresholds set by
+  how often each source publishes. `dbt source freshness` runs them. The FFIEC archives
+  cover a fixed set of quarters and are not checked.
+- `dbt_test_results`, written by a run hook at the end of every dbt invocation: the latest
+  outcome of every data test, for the data health page (decision 0052).
+
+### Removed
+
+- `int_bank_universe` from the specification's model layout. It was never built: the
+  universe arrives as a committed seed and `dim_bank` is the member dimension (decision
+  0051).
+
+### Added
+
+- `dim_date`: one row per calendar quarter from 2008Q2 to 2026Q2, with the study cycle each
+  falls in and the policy rate, for coverage by year and cycle on the data health page.
 - Each bank page carries its filing history, as specification 8 asks of the bank explorer
   and decision 0047 carried into Milestone 5: every 10-K and 10-Q from 2009 with its
   filing day against its deadline, a verdict, a link to the filing on EDGAR, and the

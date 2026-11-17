@@ -367,3 +367,82 @@ models:
         tests: [not_null]
       - name: scored
         tests: [not_null]
+
+  - name: dim_date
+    description: >
+      One row per calendar quarter from the panel's first to its last, with the study cycle
+      it falls in and the quarterly average federal funds rate. Quarterly because every
+      fact, beta and filing signal is keyed on a calendar quarter end.
+    columns:
+      - name: quarter_end
+        tests: [unique, not_null]
+      - name: quarter_label
+        tests: [unique, not_null]
+      - name: cycle_name
+        description: The study cycle the quarter falls in, inclusive of both ends; null outside both.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [calibration, test]
+
+  - name: mart_pipeline_status
+    description: >
+      One row per raw source: the date it was last loaded, the rows it holds and the span of
+      data it covers, dated by the data as its freshness check is. The lag is from the newest
+      data to the load, not to today, since the site reads a committed export.
+    columns:
+      - name: source
+        tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - sec_facts
+                  - sec_filings
+                  - sec_registrants
+                  - fred_observations
+                  - fdic_financials
+                  - ffiec_call_items
+                  - universe
+      - name: description
+        tests: [not_null]
+      - name: loaded_on
+        tests: [not_null]
+      - name: rows
+        tests: [not_null]
+      - name: lag_at_load_days
+        description: Days from the newest data to the load. Null for a source with no data dates.
+
+  - name: mart_data_quality
+    description: >
+      Bank-quarters of fct_bank_quarter by comparability tier and calendar year, the coverage
+      specification 3.1 publishes on the data health page. A quarter with a balance and no
+      cost has tier `none`. Fiscal quarters that end off the calendar quarter are not
+      calendar quarters and are not counted.
+    columns:
+      - name: calendar_year
+        tests: [not_null]
+      - name: metric_tier
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['1', '2', '3', 'X', none]
+      - name: bank_quarters
+        tests: [not_null]
+
+  - name: mart_edgar_coverage
+    description: >
+      The largest fifty US depository groups by FDIC data, each placed as reachable in EDGAR,
+      a foreign banking organisation, or a group with no registered securities, from the
+      committed reference audit (decision 0016). The two counts specification 4 publishes.
+    columns:
+      - name: rank
+        tests: [unique, not_null]
+      - name: coverage
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [reachable, foreign_banking_organisation, no_registered_securities]
