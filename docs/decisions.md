@@ -2155,3 +2155,61 @@ methodology says that the cases the question was written about, SVB, PacWest and
 cannot be scored, since none has a deposit balance at the end of its window. A future
 version of the plan, if there is one, should name a test that respects clustering by
 member as the primary one; this one did not, and the interval shows why it matters.
+
+---
+
+## 0051 — Leave `int_bank_universe` out of the warehouse
+
+**Date** 2026-11-15
+**Status** Accepted. Amends the layout of 0024.
+
+**Context.** Specification 7.1 has listed `int_bank_universe` since version 1.0, written when
+membership was to be decided in SQL from SIC codes. Decision 0015 moved membership to four
+reported-behaviour rules and 0018 to a seed committed from `analysis/universe/build_universe.py`,
+which applies them in Python against the frames endpoint and is rerun only deliberately.
+Since then the universe has reached the warehouse as `raw.universe`, been joined to registrant
+metadata in `stg_sec__submissions`, and been given its exits and acquisitions in `dim_bank`.
+Nothing has needed a model between the last two.
+
+**Decision.** `int_bank_universe` is not built and leaves the model layout. `dim_bank` is the
+member dimension every mart joins to.
+
+**Alternatives.** Build it as a pass-through so the layout matches the specification as
+written: a model with no logic of its own is a second name for the same rows. Move the
+membership rules into it: they need the frames endpoint across every filer, not the 51 the
+warehouse holds, so they cannot run on the warehouse at all.
+
+**Consequences.** The rules that decide membership stay outside dbt, in a script whose
+output is reviewed when committed (0018). `dbt docs` shows the universe entering at
+`raw.universe` and nowhere being recomputed.
+
+---
+
+## 0052 — Record dbt test results in the warehouse from a run hook
+
+**Date** 2026-11-15
+**Status** Accepted
+
+**Context.** Specification 8's data health page shows test results, and Milestone 5 exits
+when tests are green and coverage is published. dbt reports results to the console and to
+`target/run_results.json`, which is overwritten by every invocation, so a build of one model
+leaves a file that describes only that model's tests. The site reads only the committed
+export (0044), which reads only the warehouse.
+
+**Decision.** A macro, `record_test_results`, runs at the end of every dbt invocation and
+replaces the rows of `dbt_test_results` for the tests that ran: name, status, severity,
+failing rows, the models the test reads, and the invocation that produced it. Tests that did
+not run keep their last row. The table is not a model, since a model is built during the run
+and would always describe the run before.
+
+**Alternatives.** Read `run_results.json` in the export: it describes the last invocation
+only, so exporting after a partial build would publish a handful of tests as the whole
+suite. A dbt package that records run artefacts, such as Elementary: it adds a schema of its
+own tables and a dependency for one table's worth of information. `store_failures`: it keeps
+the failing rows of each test, not the outcome of those that pass.
+
+**Consequences.** The table survives `dbt build --full-refresh`, since dbt does not own it,
+and a test that is deleted keeps its last row until the table is cleared; the export takes
+only tests the current project defines. Run times are kept in the warehouse and not
+published, since the export is committed later than the build and a time on the site would
+date the build, not the page.

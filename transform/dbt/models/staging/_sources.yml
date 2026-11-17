@@ -13,6 +13,12 @@ sources:
           - name: cik
             tests: [unique, not_null]
       - name: sec_facts
+        # Some member files a 10-Q or 10-K in every six-week stretch of the year; a newest
+        # filing older than that means the load, not the filers, has stopped.
+        loaded_at_field: "cast(filed as timestamp)"
+        freshness:
+          warn_after: {count: 45, period: day}
+          error_after: {count: 120, period: day}
         description: >
           Every USD fact the company facts endpoint holds for a universe member, across
           every taxonomy it publishes. The endpoint publishes no filer's own extension
@@ -25,6 +31,11 @@ sources:
             tests: [not_null]
       - name: sec_filings
         description: Complete filing history, following EDGAR's supplementary pages.
+        # Fifty-one filers make several filings of some kind in any week.
+        loaded_at_field: "cast(filing_date as timestamp)"
+        freshness:
+          warn_after: {count: 14, period: day}
+          error_after: {count: 45, period: day}
       - name: sec_registrants
         description: Registrant metadata resolved from submissions, not from company facts.
         columns:
@@ -32,7 +43,19 @@ sources:
             tests: [unique, not_null]
       - name: fred_observations
         description: Policy and Treasury rate series, with FRED's missing marker resolved to null.
+        # FEDFUNDS is monthly and dated the first of its month, so a current load holds a
+        # month that began up to about seven weeks earlier.
+        loaded_at_field: "cast(observation_date as timestamp)"
+        freshness:
+          warn_after: {count: 60, period: day}
+          error_after: {count: 120, period: day}
       - name: fdic_financials
+        # Call Reports are due 30 days after the quarter and BankFind publishes them within
+        # about two months, so the newest quarter is at most about five months old.
+        loaded_at_field: "cast(report_date as timestamp)"
+        freshness:
+          warn_after: {count: 160, period: day}
+          error_after: {count: 250, period: day}
         description: >
           Call Report deposit figures per insured institution and quarter from 2009, in
           thousands of dollars as the FDIC publishes them, for every group in the pinned
@@ -46,6 +69,9 @@ sources:
           - name: report_date
             tests: [not_null]
       - name: ffiec_call_items
+        # The archives cover a fixed set of quarters chosen for the averaging error and are
+        # not refreshed, so there is nothing for a freshness check to compare (decision 0038).
+        freshness: null
         description: >
           Call Report deposit items per filer and quarter from the FFIEC's bulk archives,
           in thousands of dollars, one row per reported item: Schedule RC-K quarterly
@@ -76,3 +102,20 @@ sources:
             tests: [not_null]
       - name: ingest_log
         description: Row count and load time per raw table, for run-on-run change detection.
+
+  - name: analysis
+    description: >
+      Outputs of the analysis scripts, committed to the repository and read from disk rather
+      than loaded, since each is the reviewed record of a deliberate run.
+    meta:
+      external_location: "../../analysis/universe/output/{name}.csv"
+    tables:
+      - name: reference_audit
+        description: >
+          The largest fifty US depository groups by FDIC data with how EDGAR reaches each,
+          written by analysis/universe/reference_audit.py (decision 0016).
+        columns:
+          - name: rank
+            tests: [unique, not_null]
+          - name: reachability
+            tests: [not_null]
