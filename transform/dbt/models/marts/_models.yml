@@ -413,3 +413,21 @@ models:
         tests: [not_null]
       - name: lag_at_load_days
         description: Days from the newest data to the load. Null for a source with no data dates.
+
+  - name: mart_data_quality
+    description: >
+      Bank-quarters of fct_bank_quarter by comparability tier and calendar year, the coverage
+      specification 3.1 publishes on the data health page. A quarter with a balance and no
+      cost has tier `none`. Fiscal quarters that end off the calendar quarter are not
+      calendar quarters and are not counted.
+    columns:
+      - name: calendar_year
+        tests: [not_null]
+      - name: metric_tier
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['1', '2', '3', 'X', none]
+      - name: bank_quarters
+        tests: [not_null]
