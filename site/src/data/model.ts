@@ -3,15 +3,19 @@ import { median, quantile } from './stats';
 import type {
   BetaRow,
   ComparisonRow,
+  CoverageRow,
   EventRow,
   FilingResultRow,
   FilingRow,
   OverviewRow,
   QuarterRow,
+  ReachRow,
   RecoveredRow,
   ResultRow,
   SignalRow,
+  SourceRow,
   Tables,
+  TestRow,
 } from './tables';
 
 export type CycleName = 'calibration' | 'test';
@@ -81,6 +85,15 @@ export interface Site {
   readonly filingPrimary: FilingResult;
   readonly signals: readonly SignalRow[];
   readonly filings: readonly FilingRow[];
+  readonly health: Health;
+}
+
+/** What the data health page reads: coverage, sources, the EDGAR gap and the test suite. */
+export interface Health {
+  readonly coverage: readonly CoverageRow[];
+  readonly sources: readonly SourceRow[];
+  readonly reach: readonly ReachRow[];
+  readonly tests: readonly TestRow[];
 }
 
 /** A data inconsistency across tables that the pages cannot present honestly. */
@@ -288,6 +301,12 @@ export function buildSite(tables: Tables): Site {
     filingPrimary,
     signals: tables.mart_filing_signal,
     filings: tables.fct_filing,
+    health: {
+      coverage: tables.mart_data_quality,
+      sources: tables.mart_pipeline_status,
+      reach: tables.mart_edgar_coverage,
+      tests: tables.dbt_test_results,
+    },
   };
 }
 

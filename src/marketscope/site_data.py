@@ -39,6 +39,19 @@ SITE_TABLES: dict[str, tuple[str, ...]] = {
     "fct_filing": ("cik", "report_type", "period_end"),
     "mart_filing_behaviour": ("sample",),
     "mart_filing_signal": ("cik", "dated", "signal", "detail"),
+    "mart_data_quality": ("calendar_year", "metric_tier"),
+    "mart_pipeline_status": ("source",),
+    "mart_edgar_coverage": ("rank",),
+    "dbt_test_results": ("test_name",),
+}
+
+# Tables read through a query rather than whole. dbt_test_results is written by a run hook,
+# not built as a model, and its run times date the build rather than the page, so only each
+# test's outcome is published (decision 0052).
+SITE_QUERIES: dict[str, str] = {
+    "dbt_test_results": (
+        "select test_name, status, severity, failures, models, message from dbt_test_results"
+    ),
 }
 
 
@@ -46,9 +59,16 @@ class ExportError(Exception):
     """A table cannot be published as the site would read it."""
 
 
-def _check_table(connection: duckdb.DuckDBPyConnection, table: str, keys: tuple[str, ...]) -> int:
+def _relation(table: str, queries: dict[str, str]) -> str:
+    query = queries.get(table)
+    return f"({query})" if query else table
+
+
+def _check_table(
+    connection: duckdb.DuckDBPyConnection, table: str, keys: tuple[str, ...], relation: str
+) -> int:
     [(rows, distinct)] = connection.execute(
-        f"select count(*), count(distinct ({', '.join(keys)})) from {table}"
+        f"select count(*), count(distinct ({', '.join(keys)})) from {relation}"
     ).fetchall()
     if rows == 0:
         raise ExportError(f"{table} is empty; a page built on it would show nothing")
@@ -57,8 +77,10 @@ def _check_table(connection: duckdb.DuckDBPyConnection, table: str, keys: tuple[
     return int(rows)
 
 
-def _check_file(connection: duckdb.DuckDBPyConnection, table: str, path: Path, rows: int) -> None:
-    source = connection.execute(f"describe {table}").fetchall()
+def _check_file(
+    connection: duckdb.DuckDBPyConnection, table: str, relation: str, path: Path, rows: int
+) -> None:
+    source = connection.execute(f"describe select * from {relation}").fetchall()
     written = connection.execute("describe select * from read_parquet(?)", [str(path)]).fetchall()
     if [column[:2] for column in written] != [column[:2] for column in source]:
         raise ExportError(f"{path.name} does not carry the columns and types of {table}")
@@ -73,6 +95,7 @@ def export(
     connection: duckdb.DuckDBPyConnection,
     directory: Path = SITE_DATA_DIR,
     tables: dict[str, tuple[str, ...]] = SITE_TABLES,
+    queries: dict[str, str] = SITE_QUERIES,
 ) -> dict[str, int]:
     """Write each table to `<table>.parquet` and return the rows written.
 
@@ -84,12 +107,13 @@ def export(
     counts: dict[str, int] = {}
     with tempfile.TemporaryDirectory(dir=directory.parent) as staging:
         for table, keys in tables.items():
-            rows = _check_table(connection, table, keys)
+            relation = _relation(table, queries)
+            rows = _check_table(connection, table, keys, relation)
             path = Path(staging) / f"{table}.parquet"
-            connection.sql(f"select * from {table} order by {', '.join(keys)}").write_parquet(
+            connection.sql(f"select * from {relation} order by {', '.join(keys)}").write_parquet(
                 str(path)
             )
-            _check_file(connection, table, path, rows)
+            _check_file(connection, table, relation, path, rows)
             counts[table] = rows
 
         for stale in directory.glob("*.parquet"):

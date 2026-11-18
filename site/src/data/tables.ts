@@ -156,6 +156,40 @@ export const martFilingSignal = {
   scored: required('boolean'),
 } satisfies TableSpec;
 
+export const martDataQuality = {
+  calendar_year: required('integer'),
+  metric_tier: required('string'),
+  bank_quarters: required('integer'),
+  banks: required('integer'),
+} satisfies TableSpec;
+
+export const martPipelineStatus = {
+  source: required('string'),
+  description: required('string'),
+  loaded_on: required('date'),
+  rows: required('integer'),
+  first_data: nullable('date'),
+  latest_data: nullable('date'),
+  lag_at_load_days: nullable('integer'),
+} satisfies TableSpec;
+
+export const martEdgarCoverage = {
+  rank: required('integer'),
+  institution: required('string'),
+  insured_deposits: required('number'),
+  coverage: required('string'),
+  note: nullable('string'),
+} satisfies TableSpec;
+
+export const dbtTestResults = {
+  test_name: required('string'),
+  status: required('string'),
+  severity: required('string'),
+  failures: nullable('integer'),
+  models: required('string'),
+  message: nullable('string'),
+} satisfies TableSpec;
+
 export const TABLES = {
   dim_bank: dimBank,
   dim_rate_cycle: dimRateCycle,
@@ -169,6 +203,10 @@ export const TABLES = {
   fct_filing: fctFiling,
   mart_filing_behaviour: martFilingBehaviour,
   mart_filing_signal: martFilingSignal,
+  mart_data_quality: martDataQuality,
+  mart_pipeline_status: martPipelineStatus,
+  mart_edgar_coverage: martEdgarCoverage,
+  dbt_test_results: dbtTestResults,
 } as const;
 
 export type TableName = keyof typeof TABLES;
@@ -187,3 +225,7 @@ export type RecoveredRow = RowOf<typeof martRecoveredBeta>;
 export type FilingRow = RowOf<typeof fctFiling>;
 export type FilingResultRow = RowOf<typeof martFilingBehaviour>;
 export type SignalRow = RowOf<typeof martFilingSignal>;
+export type CoverageRow = RowOf<typeof martDataQuality>;
+export type SourceRow = RowOf<typeof martPipelineStatus>;
+export type ReachRow = RowOf<typeof martEdgarCoverage>;
+export type TestRow = RowOf<typeof dbtTestResults>;
