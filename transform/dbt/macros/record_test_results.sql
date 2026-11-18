@@ -6,7 +6,8 @@
     reaches the site. Run at the end of every invocation, this replaces the rows of the
     tests that ran and leaves the rest, so a build of one model refreshes that model's tests
     and the table still holds every test's most recent outcome, each with the run that
-    produced it.
+    produced it. Rows for tests the project no longer defines are removed, so the table
+    describes the current suite.
 #}
 {% macro record_test_results(results) %}
     {% if execute %}
@@ -48,6 +49,14 @@
             {% do run_query(
                 "insert into " ~ target.schema ~ ".dbt_test_results values "
                 ~ rows | join(', ')
+            ) %}
+            {% set defined = [] %}
+            {% for node in graph.nodes.values() if node.resource_type == 'test' %}
+                {% do defined.append("'" ~ node.unique_id ~ "'") %}
+            {% endfor %}
+            {% do run_query(
+                "delete from " ~ target.schema ~ ".dbt_test_results where unique_id not in ("
+                ~ defined | join(', ') ~ ")"
             ) %}
         {% endif %}
     {% endif %}

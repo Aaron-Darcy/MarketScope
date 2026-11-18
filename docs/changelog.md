@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- The export carries the data health tables: coverage by tier and year, the pipeline
+  status, the EDGAR coverage gap and the outcome of every dbt test, sixteen tables in all.
+  A table can be exported through a query, which publishes the test outcomes without the
+  run times the warehouse keeps. The run hook removes tests the project no longer defines.
 - `mart_edgar_coverage`: the largest fifty depository groups by FDIC data with how EDGAR
   reaches each, read from the committed reference audit through a dbt source on the file:
   40 reachable, 7 foreign banking organisations, 3 with no registered securities.
