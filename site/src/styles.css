@@ -1443,6 +1443,8 @@ a.card:hover {
 
 .hypotheses li,
 .limits li {
+  /* Test names such as assert_derived_fourth_quarter_is_plausible have nowhere to break. */
+  overflow-wrap: anywhere;
   margin-bottom: 12px;
 }
 
@@ -1660,9 +1662,11 @@ a.card:hover {
   .cycle-details,
   .plan-grid,
   .mover-cards,
-  .inline-stats,
   .footer-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .inline-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .section {
     padding: 52px 0;

@@ -7,7 +7,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from marketscope.site_data import SITE_TABLES, ExportError, export
+from marketscope.site_data import SITE_QUERIES, SITE_TABLES, ExportError, export
 
 TABLES: dict[str, tuple[str, ...]] = {
     "bank": ("cik",),
@@ -110,10 +110,28 @@ def test_a_table_no_longer_exported_is_removed(
     assert not (tmp_path / "retired_mart.parquet").exists()
 
 
-def test_every_exported_table_is_a_dbt_model() -> None:
+def test_a_table_read_through_a_query_publishes_only_what_the_query_selects(
+    warehouse: duckdb.DuckDBPyConnection, tmp_path: Path
+) -> None:
+    queries = {"bank": "select cik, rank from bank"}
+
+    export(warehouse, tmp_path, TABLES, queries)
+
+    written = warehouse.execute(
+        "describe select * from read_parquet(?)", [str(tmp_path / "bank.parquet")]
+    ).fetchall()
+    assert [column[0] for column in written] == ["cik", "rank"]
+
+
+# Written by the record_test_results run hook rather than built as a model (decision 0052).
+HOOK_TABLES = {"dbt_test_results"}
+
+
+def test_every_exported_table_is_a_dbt_model_or_a_hook_table() -> None:
     models = {path.stem for path in MODELS.rglob("*") if path.suffix in {".sql", ".py"}}
 
-    assert set(SITE_TABLES) <= models
+    assert set(SITE_TABLES) <= models | HOOK_TABLES
+    assert set(SITE_QUERIES) <= set(SITE_TABLES)
 
 
 def test_the_site_reads_every_exported_table_and_nothing_else() -> None:
