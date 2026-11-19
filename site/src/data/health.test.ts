@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { coverageByYear, reachGroups, testSummary } from './health';
+import { coverageByYear, reachGroups, testsByModel, testSummary } from './health';
 import { buildSite, ModelError, type Site } from './model';
 import { readTables } from './parquet';
 import type { TestRow } from './tables';
@@ -19,6 +19,21 @@ const TEST: TestRow = {
 describe('testSummary', () => {
   it('refuses a status it does not know', () => {
     expect(() => testSummary([{ ...TEST, status: 'skipped' }])).toThrow(ModelError);
+  });
+});
+
+describe('testsByModel', () => {
+  it('counts a test under every model it reads', () => {
+    const counts = testsByModel([
+      { ...TEST, models: 'a, b' },
+      { ...TEST, models: 'a', status: 'warn' },
+      { ...TEST, models: '' },
+    ]);
+    expect(counts).toEqual([
+      { model: 'a', tests: 2, passed: 1, warned: 1, failed: 0 },
+      { model: 'b', tests: 1, passed: 1, warned: 0, failed: 0 },
+      { model: 'sources', tests: 1, passed: 1, warned: 0, failed: 0 },
+    ]);
   });
 });
 

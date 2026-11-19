@@ -72,3 +72,37 @@ export function reachGroups(
   }
   return groups;
 }
+
+export interface ModelTests {
+  readonly model: string;
+  readonly tests: number;
+  readonly passed: number;
+  readonly warned: number;
+  readonly failed: number;
+}
+
+/**
+ * Tests counted under each model they read, most tested first. A test that reads two models,
+ * as a reconciliation between them does, counts under both; one that reads only a source
+ * counts under `sources`.
+ */
+export function testsByModel(tests: readonly TestRow[]): ModelTests[] {
+  const byModel = new Map<
+    string,
+    { tests: number; passed: number; warned: number; failed: number }
+  >();
+  for (const test of tests) {
+    const models = test.models ? test.models.split(', ') : ['sources'];
+    for (const model of models) {
+      const entry = byModel.get(model) ?? { tests: 0, passed: 0, warned: 0, failed: 0 };
+      entry.tests += 1;
+      if (test.status === 'pass') entry.passed += 1;
+      else if (test.status === 'warn') entry.warned += 1;
+      else entry.failed += 1;
+      byModel.set(model, entry);
+    }
+  }
+  return [...byModel]
+    .map(([model, counts]) => ({ model, ...counts }))
+    .sort((a, b) => b.tests - a.tests || a.model.localeCompare(b.model));
+}

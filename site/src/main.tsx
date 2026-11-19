@@ -8,6 +8,7 @@ import { BankPage } from './pages/BankPage';
 import { Banks } from './pages/Banks';
 import { Comparison } from './pages/Comparison';
 import { Filings } from './pages/Filings';
+import { Health } from './pages/Health';
 import { NotFound } from './pages/NotFound';
 import { Overview } from './pages/Overview';
 import { Persistence } from './pages/Persistence';
@@ -24,6 +25,7 @@ const router = createBrowserRouter(
         { path: 'comparison', element: <Comparison /> },
         { path: 'persistence', element: <Persistence /> },
         { path: 'filings', element: <Filings /> },
+        { path: 'health', element: <Health /> },
         { path: '*', element: <NotFound /> },
       ],
     },

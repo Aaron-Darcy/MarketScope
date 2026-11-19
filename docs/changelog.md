@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- The data health page at `/health`, as specification 8 describes it: the outcome of every
+  dbt test by the model it reads, with the two warnings named and explained; bank-quarters
+  by comparability tier for every year; each source with its last load, span of data and
+  the age of its newest data at the load; and the EDGAR coverage gap, 40 groups reachable,
+  3 with no registered securities and 7 foreign banking organisations, each named.
 - The export carries the data health tables: coverage by tier and year, the pipeline
   status, the EDGAR coverage gap and the outcome of every dbt test, sixteen tables in all.
   A table can be exported through a query, which publishes the test outcomes without the
