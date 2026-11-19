@@ -98,6 +98,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- On a phone, a test name in the data health page's warnings ran past the screen, having
+  nowhere to break, and figures set in a row of four stacked one to a line. Lists may break
+  a long word, and the figures sit two to a row.
 - On a phone, the bank page's cost chart drew every year label on top of the next, its
   legend over the top of the axis and its two cycle names into each other. A chart
   narrower than 480 pixels now takes its own layout, which ECharts applies and removes as
