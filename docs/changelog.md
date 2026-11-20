@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- Column descriptions for every dimension and fact table, with shared doc blocks for the
+  columns that recur across models: the CIK, the registrant name, the quarter end, the
+  metric tier, the cycle name, balance provenance and the policy rate.
 - The data health page at `/health`, as specification 8 describes it: the outcome of every
   dbt test by the model it reads, with the two warnings named and explained; bank-quarters
   by comparability tier for every year; each source with its last load, span of data and
