@@ -291,6 +291,7 @@ models:
       rather than taking a default.
     columns:
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - not_null
           - relationships:
@@ -298,12 +299,14 @@ models:
                 to: source('raw', 'universe')
                 field: cik
       - name: report_type
+        description: "{{ doc('report_type') }}"
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['10-K', '10-Q']
       - name: period_end
+        description: "{{ doc('period_end') }}"
         tests: [not_null]
       - name: accession_number
         description: The original report's accession. Null where the report was never filed.
