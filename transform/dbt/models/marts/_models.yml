@@ -358,6 +358,7 @@ models:
       from 1, the slowest repricer, and are null outside the headline.
     columns:
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - unique
           - not_null
@@ -366,14 +367,18 @@ models:
                 to: ref('dim_bank')
                 field: cik
       - name: in_headline
+        description: In the headline sample of specification 6.1.
         tests: [not_null]
       - name: calibration_quartile
+        description: >
+          Quartile of the calibration beta within the headline sample, 1 the slowest.
         tests:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4]
                 quote: false
       - name: test_quartile
+        description: Quartile of the test beta within the headline sample.
         tests:
           - accepted_values:
               arguments:
@@ -381,6 +386,36 @@ models:
                 quote: false
       - name: material_deviator
         description: Two or more quartiles apart between the cycles; null outside the headline.
+      - name: registrant_name
+        description: "{{ doc('registrant_name') }}"
+      - name: rank
+        description: Rank among the largest fifty by peak total assets.
+      - name: calibration_beta
+        description: Cumulative deposit beta over the 2015–2019 cycle (specification 3.2).
+      - name: calibration_tier
+        description: >
+          The 2015–2019 beta's tier: the less precise of its two endpoints' tiers.
+      - name: test_beta
+        description: Cumulative deposit beta over the 2022–2023 cycle (specification 3.2).
+      - name: test_tier
+        description: >
+          The 2022–2023 beta's tier: the less precise of its two endpoints' tiers.
+      - name: in_r1
+        description: In robustness variant R1, tiers 1 and 2.
+      - name: in_r2
+        description: In R2, material acquisitions inside a cycle admitted.
+      - name: in_r3
+        description: In R3, material acquisitions between the cycles excluded as well.
+      - name: in_r4
+        description: In R4, terminal filers whose test beta ends early admitted.
+      - name: calibration_rank
+        description: >
+          Rank of the calibration beta within the headline sample, 1 the slowest, ties
+          averaged. Null outside it.
+      - name: test_rank
+        description: Rank of the test beta within the headline sample. Null outside it.
+      - name: quartile_shift
+        description: Test quartile less calibration quartile.
 
   - name: mart_persistence_result
     description: >
@@ -400,6 +435,8 @@ models:
       - name: filers
         tests: [not_null]
       - name: spearman
+        description: >
+          Spearman correlation between calibration and test betas across the sample.
         tests: [not_null]
       - name: p_value
         tests: [not_null]
@@ -407,6 +444,12 @@ models:
         description: Bootstrap resamples with no defined correlation, left out of the interval.
       - name: supported
         description: Positive correlation with p below 0.05, the reading 6.1 fixes in advance.
+      - name: description
+        description: What the sample changes from the headline, in words.
+      - name: interval_low
+        description: Lower bound of the 95 percent percentile bootstrap interval.
+      - name: interval_high
+        description: Upper bound of the 95 percent percentile bootstrap interval.
 
   - name: mart_recovered_beta
     description: >
@@ -415,11 +458,17 @@ models:
       survivorship comparison of methodology 6.1 uses them (decision 0043).
     columns:
       - name: bank
+        description: >
+          The failed bank, by name: it has no CIK in the universe.
         tests: [unique, not_null]
       - name: calibration_beta
+        description: Cumulative deposit beta over 2015–2019, from its own Call Reports.
         tests: [not_null]
       - name: test_beta
+        description: Deposit beta from 2022Q1 to its last Call Report.
         tests: [not_null]
+      - name: test_end
+        description: The quarter the test beta is measured to.
 
   - name: mart_bank_overview
     description: >
@@ -429,6 +478,7 @@ models:
       Reports over tier 1 quarters, the population methodology 7.4 reports on.
     columns:
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - unique
           - not_null
@@ -437,6 +487,7 @@ models:
                 to: ref('dim_bank')
                 field: cik
       - name: cost_quarters
+        description: Quarters with a cost of deposits at any tier.
         tests: [not_null]
       - name: tier_1_share
         description: Share of the member's resolved quarters at tier 1.
@@ -447,6 +498,58 @@ models:
           no tier 1 quarter or no regulatory group.
       - name: averaging_basis
         description: The basis the group's Call Report averages reconcile to, where they do.
+      - name: registrant_name
+        description: "{{ doc('registrant_name') }}"
+      - name: rank
+        description: >
+          Rank among the largest fifty by peak total assets. Null for the pinned terminal
+          filer.
+      - name: pinned
+        description: Seated in the universe by name rather than by rank.
+      - name: sic_description
+        description: The SIC code's title, descriptive only.
+      - name: is_terminal
+        description: Has an exit in the event record.
+      - name: last_filed_period
+        description: The latest period covered by a 10-K or 10-Q.
+      - name: exit_type
+        description: >
+          `exit_merger`, `failure` or `exit_deregistration`. Null for a member still filing.
+      - name: exit_date
+        description: The date the exit completed.
+      - name: exit_counterparty
+        description: The acquirer, for a member that merged out.
+      - name: first_cost_quarter
+        description: The first quarter a cost of deposits resolves.
+      - name: last_cost_quarter
+        description: The last quarter a cost of deposits resolves.
+      - name: tier_1_quarters
+        description: Quarters with a cost of deposits at tier 1.
+      - name: material_events
+        description: Quarters in which a material acquisition completed.
+      - name: calibration_beta
+        description: Cumulative deposit beta over the 2015–2019 cycle (specification 3.2).
+      - name: calibration_tier
+        description: >
+          The 2015–2019 beta's tier: the less precise of its two endpoints' tiers.
+      - name: calibration_partial
+        description: >
+          The calibration beta ends before the cycle does, at the member's last filed
+          quarter.
+      - name: calibration_material_event
+        description: A material acquisition completed inside the calibration cycle.
+      - name: test_beta
+        description: Cumulative deposit beta over the 2022–2023 cycle (specification 3.2).
+      - name: test_tier
+        description: >
+          The 2022–2023 beta's tier: the less precise of its two endpoints' tiers.
+      - name: test_partial
+        description: >
+          The test beta ends before the cycle does, at the member's last filed quarter.
+      - name: test_material_event
+        description: A material acquisition completed inside the test cycle.
+      - name: regulatory_quarters
+        description: Tier 1 quarters with a Call Report cost of deposits to compare against.
 
   - name: mart_filing_behaviour
     description: >
@@ -457,6 +560,8 @@ models:
       members, on the seed of decision 0049.
     columns:
       - name: sample
+        description: >
+          `any` for the primary result, or the letter of one signal: T, A, R or D.
         tests:
           - unique
           - not_null
@@ -464,16 +569,31 @@ models:
               arguments:
                 values: [any, T, A, R, D]
       - name: member_quarters
+        description: Member-quarters with an outcome, from 2009Q3.
         tests: [not_null]
       - name: statistic
         description: P(signalled fares worse), ties counting half; 0.5 under no information.
         tests: [not_null]
       - name: p_value
+        description: >
+          One-sided permutation p-value for a statistic above 0.5, permuting signals within
+          calendar quarters.
         tests: [not_null]
       - name: interval_low
         description: Lower bound of the 95 percent interval from resampling members.
       - name: shown
         description: Statistic above 0.5 with p below 0.05, the reading 6.2 fixes in advance.
+      - name: description
+        description: What the sample signals, in words.
+      - name: signalled
+        description: Member-quarters in which a signal of the sample is dated.
+      - name: members_signalled
+        description: Members with at least one signalled quarter.
+      - name: interval_high
+        description: Upper bound of the 95 percent interval from resampling members.
+      - name: undefined_resamples
+        description: >
+          Resamples with no signalled or no unsignalled quarter, left out of the interval.
 
   - name: fct_filing
     description: >
@@ -545,6 +665,7 @@ models:
       event whose member-quarter has no outcome is kept and marked unscored.
     columns:
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - not_null
           - relationships:
@@ -552,21 +673,34 @@ models:
                 to: ref('dim_bank')
                 field: cik
       - name: signal
+        description: >
+          `T` deadline breached, `A` report amended, `R` headline figure restated, `D` filed
+          late for the filer.
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [T, A, R, D]
       - name: dated
+        description: The day the filing that publishes the signal was filed.
         tests: [not_null]
       - name: excess_deposit_growth
         description: >
           Change in log total deposits over the window, less the median member's. Null where
           the event is unscored or the member failed inside the window.
       - name: failed_in_window
+        description: The member failed inside the outcome window.
         tests: [not_null]
       - name: scored
+        description: >
+          The quarter has an outcome. False where the member left by merger or a material
+          event falls in the window.
         tests: [not_null]
+      - name: quarter
+        description: >
+          The calendar quarter the signal is dated in, whose outcome it is scored against.
+      - name: detail
+        description: The verdict, the report amended or delayed, or the figures restated.
 
   - name: dim_date
     description: >
@@ -598,6 +732,7 @@ models:
       data to the load, not to today, since the site reads a committed export.
     columns:
       - name: source
+        description: The raw table.
         tests:
           - unique
           - not_null
@@ -612,13 +747,21 @@ models:
                   - ffiec_call_items
                   - universe
       - name: description
+        description: The source in words.
         tests: [not_null]
       - name: loaded_on
+        description: The day the source was last loaded, from the ingest log.
         tests: [not_null]
       - name: rows
+        description: Rows loaded.
         tests: [not_null]
       - name: lag_at_load_days
         description: Days from the newest data to the load. Null for a source with no data dates.
+      - name: first_data
+        description: >
+          The oldest date the data carries, by the field its freshness check reads.
+      - name: latest_data
+        description: The newest date the data carries.
 
   - name: mart_data_quality
     description: >
@@ -628,15 +771,20 @@ models:
       calendar quarters and are not counted.
     columns:
       - name: calendar_year
+        description: The calendar year.
         tests: [not_null]
       - name: metric_tier
+        description: The tier, or `none` for a bank-quarter with a balance and no cost.
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['1', '2', '3', 'X', none]
       - name: bank_quarters
+        description: Calendar bank-quarters at the tier in the year.
         tests: [not_null]
+      - name: banks
+        description: Members with at least one such bank-quarter in the year.
 
   - name: mart_edgar_coverage
     description: >
@@ -645,11 +793,28 @@ models:
       committed reference audit (decision 0016). The two counts specification 4 publishes.
     columns:
       - name: rank
+        description: >
+          Rank by total insured assets among US depository groups, from FDIC data.
         tests: [unique, not_null]
       - name: coverage
+        description: The reachability grouped as specification 4 counts it.
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [reachable, foreign_banking_organisation, no_registered_securities]
-
+      - name: institution
+        description: >
+          The group's name, mapped to the name its SEC filer uses where it has one.
+      - name: insured_deposits
+        description: Deposits of the group's insured institutions, in dollars.
+      - name: reachability
+        description: >
+          How the audit found it: `covered_top_tier`, `covered_us_subsidiary`,
+          `absent_no_registration` or `absent_foreign_parent`.
+      - name: cik
+        description: >
+          The CIK of the filer that reaches it in EDGAR. Null for a group EDGAR does not
+          reach.
+      - name: note
+        description: Why a group is absent, or how a subsidiary reaches it.
