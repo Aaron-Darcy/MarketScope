@@ -9,6 +9,7 @@ models:
       filing behaviour question.
     columns:
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - not_null
           - relationships:
@@ -24,16 +25,76 @@ models:
           - accepted_values:
               arguments:
                 values: [instant, quarterly, semiannual, nine_month, annual, other]
+      - name: taxonomy
+        description: >
+          The XBRL taxonomy: us-gaap, dei, srt, invest, ecd or ffd.
+      - name: tag
+        description: The XBRL concept.
+      - name: unit
+        description: The unit; only USD facts are loaded.
+      - name: period_start
+        description: Start of the period a duration fact covers. Null for an instant.
+      - name: period_days
+        description: Days the period spans, end less start. Null for an instant.
+      - name: filed
+        description: The day the filing that published the value was filed.
+      - name: accession
+        description: Accession number of the filing that published the value.
+      - name: form
+        description: Form type of that filing.
+      - name: fiscal_year
+        description: >
+          The filing's fiscal year, which for a comparative is the filing's, not the fact's.
+      - name: fiscal_period
+        description: >
+          The filing's fiscal period, FY or Q1 to Q3, likewise the filing's rather than the
+          fact's.
+      - name: frame
+        description: >
+          EDGAR's calendar frame, which it sets on one value for each period and concept.
+          Not read downstream: precedence among values is the library's (decision 0030).
 
   - name: stg_sec__submissions
     description: One row per universe member, with registrant metadata and filing history summary.
     columns:
       - name: cik
+        description: "{{ doc('cik') }}"
         tests: [unique, not_null]
       - name: registrant_name
+        description: "{{ doc('registrant_name') }}"
         tests: [not_null]
       - name: ten_k_count
+        description: Annual reports on Form 10-K in the filing history.
         tests: [not_null]
+      - name: sic
+        description: >
+          Standard Industrial Classification code, descriptive only (decision 0015).
+      - name: sic_description
+        description: The SIC code's title.
+      - name: entity_type
+        description: EDGAR's entity type; `operating` for every member.
+      - name: state_of_incorporation
+        description: Two-letter state of incorporation, where given.
+      - name: fiscal_year_end
+        description: Month and day of the fiscal year end, MMDD.
+      - name: rank
+        description: >
+          Rank among the largest fifty by peak total assets, from the committed universe.
+          Null for the pinned terminal filer.
+      - name: pinned
+        description: Seated by name rather than rank.
+      - name: pinned_reason
+        description: Why a pinned member was seated. Empty for a ranked member.
+      - name: foreign_annual_forms
+        description: >
+          Annual reports on Form 20-F or 40-F; zero for every member, which file 10-Ks
+          (specification 1).
+      - name: first_ten_k
+        description: The period of the earliest 10-K.
+      - name: last_ten_k
+        description: The period of the latest 10-K.
+      - name: last_filing_date
+        description: The day of the latest filing of any form.
 
   - name: stg_sec__filings
     description: >
@@ -75,6 +136,16 @@ models:
       - name: days_after_period
         description: Calendar days from the end of the period to the filing date.
         tests: [not_null]
+      - name: form
+        description: The form type as EDGAR records it.
+      - name: is_transition_report
+        description: A 10-KT or 10-QT, filed after a change of fiscal year.
+      - name: accepted_at
+        description: >
+          EDGAR's acceptance time. A filing accepted after 5.30pm Eastern is dated the next
+          business day.
+      - name: is_xbrl
+        description: The filing carries XBRL.
 
   - name: stg_sec__tickers
     description: >
@@ -82,27 +153,44 @@ models:
       present with a null ticker.
     columns:
       - name: ticker
+        description: A listed security, common or preferred.
         tests: [not_null]
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - relationships:
               arguments:
                 to: source('raw', 'universe')
                 field: cik
+      - name: registrant_name
+        description: "{{ doc('registrant_name') }}"
+      - name: exchange
+        description: The exchange the security is listed on.
+      - name: ticker_position
+        description: >
+          The ticker's position in the registrant's pipe-delimited list, 1 the first.
 
   - name: stg_fred__series
     description: Policy and Treasury rate observations, as published and as decimal fractions.
     columns:
       - name: series_id
+        description: >
+          `FEDFUNDS`, the monthly effective federal funds rate, or `DGS2` and `DGS10`, the
+          daily two- and ten-year Treasury yields.
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [FEDFUNDS, DGS2, DGS10]
       - name: observation_date
+        description: >
+          The date FRED gives the observation; the first of the month for a monthly series.
         tests: [not_null]
       - name: rate_percent
+        description: The rate in percent, as published.
         tests: [not_null]
+      - name: rate_fraction
+        description: The rate as a decimal fraction.
 
   - name: stg_fdic__financials
     description: >
@@ -111,23 +199,42 @@ models:
       both interest-bearing deposits and expense also given by office.
     columns:
       - name: group_key
+        description: "{{ doc('regulatory_group') }}"
         tests: [not_null]
       - name: cert
+        description: The FDIC certificate number of the insured institution.
         tests: [not_null]
       - name: quarter_end
+        description: The Call Report quarter end.
         tests: [not_null]
       - name: interest_bearing_deposits
+        description: Interest-bearing deposits, domestic and foreign, in dollars.
         tests: [not_null]
       - name: deposit_expense
+        description: >
+          Quarterly deposit interest expense, domestic plus foreign, in dollars. Foreign is
+          null at an institution with no foreign offices and adds nothing.
         tests: [not_null]
       - name: domestic_interest_bearing_deposits
+        description: Interest-bearing deposits in domestic offices, in dollars.
         tests: [not_null]
       - name: foreign_interest_bearing_deposits
         description: Null for an institution with no foreign offices.
       - name: domestic_deposit_expense
+        description: Quarterly interest expense on deposits in domestic offices, in dollars.
         tests: [not_null]
       - name: foreign_deposit_expense
         description: Null for an institution with no foreign offices.
+      - name: cik
+        description: >
+          The CIK of the universe member the group was fetched for. Null for First Republic,
+          Signature and USAA.
+      - name: rssd_hcr
+        description: The RSSD ID of the institution's regulatory high holder.
+      - name: total_deposits
+        description: Total deposits at the quarter end, in dollars.
+      - name: noninterest_bearing_deposits
+        description: Non-interest-bearing deposits, in dollars.
 
   - name: stg_ffiec__deposit_balances
     description: >
@@ -137,12 +244,20 @@ models:
       account, interest-bearing or not.
     columns:
       - name: cert
+        description: The FDIC certificate number of the filer.
         tests: [not_null]
       - name: quarter_end
+        description: The Call Report quarter end.
         tests: [not_null]
       - name: average_interest_bearing_transaction
+        description: >
+          Schedule RC-K quarterly average of interest-bearing transaction accounts, in
+          dollars.
         tests: [not_null]
       - name: average_savings
+        description: >
+          Schedule RC-K quarterly average of savings deposits, money market accounts
+          included, in dollars.
         tests: [not_null]
       - name: average_time
         description: Either time-deposit pair summed; each quarter's schedule carries one.
@@ -153,6 +268,8 @@ models:
         description: Quarter-end nontransaction accounts in domestic offices, from RC-E.
         tests: [not_null]
       - name: domestic_interest_bearing
+        description: >
+          Interest-bearing deposits in domestic offices at the quarter end, in dollars.
         tests: [not_null]
       - name: foreign_interest_bearing
         description: Null for a filer with no foreign offices.
