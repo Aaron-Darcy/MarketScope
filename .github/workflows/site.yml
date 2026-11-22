@@ -6,11 +6,13 @@ on:
     paths:
       - "site/**"
       - "data/site/**"
+      - "transform/dbt/**"
       - ".github/workflows/site.yml"
   pull_request:
     paths:
       - "site/**"
       - "data/site/**"
+      - "transform/dbt/**"
       - ".github/workflows/site.yml"
   workflow_dispatch:
 
@@ -45,6 +47,22 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # Specification 7.1 publishes the generated dbt documentation alongside the site. It
+      # is built from the project files alone, so it needs no warehouse (profiles.yml).
+      - name: Warehouse documentation
+        working-directory: transform/dbt
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ../..
+          dbt docs generate --static --empty-catalog --profiles-dir . --target docs
+          mkdir -p ../../site/build/dbt
+          cp target/static_index.html ../../site/build/dbt/index.html
 
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'

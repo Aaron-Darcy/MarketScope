@@ -8,11 +8,19 @@ models:
       enough that a change-based rule splits it into three runs.
     columns:
       - name: quarter_end
+        description: The calendar quarter end.
         tests: [unique, not_null]
       - name: rate_percent
+        description: >
+          The quarterly average of the monthly effective federal funds rate, in percent.
         tests: [not_null]
       - name: rate_fraction
+        description: "{{ doc('rate_fraction') }}"
         tests: [not_null]
+      - name: is_trough
+        description: The rate is the lowest within a centred four-quarter window.
+      - name: is_peak
+        description: The rate is the highest within a centred four-quarter window.
 
   - name: int_deposit_cost
     description: >
@@ -23,6 +31,7 @@ models:
       absent; one whose reconstruction failed the completeness check is present at tier X.
     columns:
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - not_null
           - relationships:
@@ -30,26 +39,38 @@ models:
                 to: source('raw', 'universe')
                 field: cik
       - name: quarter_end
+        description: "{{ doc('quarter_end') }}"
         tests: [not_null]
       - name: cost_of_deposits
+        description: >
+          Quarterly deposit interest expense times four over the average deposit base of the
+          tier, as a fraction.
         tests: [not_null]
       - name: metric_tier
+        description: "{{ doc('metric_tier') }}"
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['1', '2', '3', 'X']
       - name: expense_provenance
+        description: >
+          `reported` where a deposit expense concept is tagged, `summed_components` where it
+          is rebuilt from its categories (decision 0021).
         tests:
           - accepted_values:
               arguments:
                 values: [reported, summed_components]
       - name: balance_provenance
+        description: "{{ doc('provenance') }}"
         tests:
           - accepted_values:
               arguments:
                 values: [reported, summed_components, derived_residual]
       - name: avg_method
+        description: >
+          `endpoint` for the average of the quarter's opening and closing balances,
+          `closing_only` where there is no opening balance and the closing one stands alone.
         tests:
           - accepted_values:
               arguments:
@@ -59,6 +80,10 @@ models:
           The deposit expense numerator, or any component of a reconstructed one, was
           derived as the fiscal year less the first nine months rather than reported.
         tests: [not_null]
+      - name: component_coverage
+        description: >
+          For a reconstructed expense, the components' sum over the deposit expense implied
+          by total interest expense less non-deposit funding. Null otherwise.
 
   - name: int_fact_revisions
     description: >
@@ -69,6 +94,7 @@ models:
       carries the value as first published (decision 0028).
     columns:
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - not_null
           - relationships:
@@ -76,27 +102,49 @@ models:
                 to: source('raw', 'universe')
                 field: cik
       - name: tag
+        description: The XBRL concept.
         tests: [not_null]
       - name: period_end
+        description: End of the period, or the instant.
         tests: [not_null]
       - name: periodicity
+        description: The length of the period, classified from its span.
         tests:
           - accepted_values:
               arguments:
                 values: [instant, quarterly, semiannual, nine_month, annual, other]
       - name: revision_number
+        description: Position of the change among the changes to this value, 1 the first.
         tests: [not_null]
       - name: previous_value
+        description: The value before the change.
         tests: [not_null]
       - name: revised_value
+        description: The value after the change.
         tests: [not_null]
       - name: previous_filed
+        description: The day the filing that published the previous value was filed.
         tests: [not_null]
       - name: revised_filed
+        description: The day the revising filing was filed.
         tests: [not_null]
       - name: is_current
         description: The revised value is the one restatement precedence keeps for the period.
         tests: [not_null]
+      - name: taxonomy
+        description: The XBRL taxonomy of the concept.
+      - name: unit
+        description: The unit of the value; USD throughout.
+      - name: period_start
+        description: Start of the period a duration fact covers. Null for an instant.
+      - name: previous_accession
+        description: Accession of the filing that published the previous value.
+      - name: previous_form
+        description: Form of that filing.
+      - name: revised_accession
+        description: Accession of the revising filing.
+      - name: revised_form
+        description: Form of the revising filing.
 
   - name: int_deposit_balances
     description: >
@@ -106,6 +154,7 @@ models:
       step of an entity event needs.
     columns:
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - not_null
           - relationships:
@@ -113,17 +162,30 @@ models:
                 to: source('raw', 'universe')
                 field: cik
       - name: quarter_end
+        description: "{{ doc('quarter_end') }}"
         tests: [not_null]
       - name: interest_bearing_provenance
+        description: "{{ doc('provenance') }}"
         tests:
           - accepted_values:
               arguments:
                 values: [reported, summed_components, derived_residual]
       - name: noninterest_bearing_provenance
+        description: "{{ doc('provenance') }}"
         tests:
           - accepted_values:
               arguments:
                 values: [reported, summed_components]
+      - name: total_deposits
+        description: Total deposits at the quarter end, in dollars.
+      - name: interest_bearing_deposits
+        description: >
+          Interest-bearing deposits at the quarter end, in dollars, reconciled to total
+          deposits where it can be (decision 0027).
+      - name: noninterest_bearing_deposits
+        description: >
+          Non-interest-bearing deposits at the quarter end, in dollars. Null where no
+          complete figure is tagged.
 
   - name: int_regulatory_deposit_cost
     description: >
@@ -134,18 +196,38 @@ models:
       and USAA, carry a null CIK.
     columns:
       - name: group_key
+        description: "{{ doc('regulatory_group') }}"
         tests: [not_null]
       - name: quarter_end
+        description: The Call Report quarter end.
         tests: [not_null]
       - name: institutions
+        description: The group's insured institutions that quarter.
         tests: [not_null]
       - name: cost_of_deposits
+        description: >
+          Deposit expense times four over the two-point average of interest-bearing
+          deposits, as a fraction: the XBRL metric's arithmetic (decision 0035).
         tests: [not_null]
       - name: avg_method
+        description: >
+          `endpoint`, or `closing_only` in a group's first quarter.
         tests:
           - accepted_values:
               arguments:
                 values: [endpoint, closing_only]
+      - name: cik
+        description: >
+          The CIK of the universe member the group maps to. Null for First Republic, Signature
+          and USAA, which have no filer in the universe.
+      - name: total_deposits
+        description: The group's total deposits at the quarter end, in dollars.
+      - name: interest_bearing_deposits
+        description: >
+          The group's interest-bearing deposits, domestic and foreign, in dollars.
+      - name: deposit_expense
+        description: >
+          The group's quarterly deposit interest expense, domestic and foreign, in dollars.
 
   - name: int_regulatory_average_balances
     description: >
@@ -157,8 +239,10 @@ models:
       the FFIEC archives hold, with the quarter before, are measured.
     columns:
       - name: group_key
+        description: "{{ doc('regulatory_group') }}"
         tests: [not_null]
       - name: quarter_end
+        description: The Call Report quarter end.
         tests: [not_null]
       - name: interest_bearing_gap
         description: Endpoint against reported average less one, RC-K total against interest-bearing deposits.
@@ -167,6 +251,9 @@ models:
         description: The same on nontransaction accounts plus interest-bearing deposits in foreign offices.
         tests: [not_null]
       - name: basis
+        description: >
+          The basis the group's averages reconcile to (decision 0039). Null where neither
+          does.
         tests:
           - accepted_values:
               arguments:
@@ -175,6 +262,25 @@ models:
         description: >
           Endpoint against reported average less one on the group's basis. Positive where
           the endpoint average overstates the balance and so understates the cost.
+      - name: cik
+        description: >
+          The CIK of the universe member the group maps to. Null for a group that maps to
+          none.
+      - name: institutions
+        description: The group's insured institutions in the archives that quarter.
+      - name: reported_average
+        description: >
+          The quarterly average balance the Call Reports report on that basis, in dollars.
+      - name: endpoint_average
+        description: >
+          The average of the previous and current quarter-end balances on that basis, in
+          dollars.
+      - name: closing_balance
+        description: The quarter-end balance on that basis, in dollars.
+      - name: closing_only_error
+        description: >
+          Closing balance over reported average, less one: the error where a closing balance
+          stands alone.
 
   - name: int_filing_timeliness
     description: >
@@ -185,6 +291,7 @@ models:
       rather than taking a default.
     columns:
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - not_null
           - relationships:
@@ -192,12 +299,14 @@ models:
                 to: source('raw', 'universe')
                 field: cik
       - name: report_type
+        description: "{{ doc('report_type') }}"
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['10-K', '10-Q']
       - name: period_end
+        description: "{{ doc('period_end') }}"
         tests: [not_null]
       - name: accession_number
         description: The original report's accession. Null where the report was never filed.
@@ -235,3 +344,20 @@ models:
           - accepted_values:
               arguments:
                 values: [before_rules, no_category, period_misdated, transition_report]
+      - name: days_after_period
+        description: >
+          Calendar days from the period end to the filing date. Null where the report was
+          never filed.
+      - name: notice_accession
+        description: Accession of the Form 12b-25 notice matched to the report.
+      - name: notice_filing_date
+        description: The day the notice was filed.
+      - name: notice_in_time
+        description: The notice was filed by the business day after the deadline.
+      - name: extended_deadline
+        description: >
+          The deadline after the 12b-25 extension. Null where no notice was filed.
+      - name: days_past_deadline
+        description: Filing date less deadline, in days; negative for a report filed early.
+      - name: first_amendment_date
+        description: The day the first amendment was filed.

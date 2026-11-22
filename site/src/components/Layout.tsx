@@ -4,7 +4,7 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-rou
 import { useThemeMode } from '../app/theme';
 import { ErrorBoundary } from './ErrorBoundary';
 import { GithubMark, Icon } from './Icon';
-import { METHODOLOGY, REPOSITORY } from './links';
+import { METHODOLOGY, REPOSITORY, WAREHOUSE_DOCS } from './links';
 
 const NAV = [
   { to: '/', label: 'Overview', end: true },
@@ -115,6 +115,7 @@ function Footer() {
           <a href={METHODOLOGY}>Methodology</a>
           <a href={`${REPOSITORY}/blob/main/docs/specification.md`}>Specification</a>
           <a href={`${REPOSITORY}/blob/main/docs/decisions.md`}>Decision log</a>
+          <a href={WAREHOUSE_DOCS}>Warehouse models</a>
           <a href={REPOSITORY}>Source code</a>
         </div>
       </div>
