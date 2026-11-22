@@ -6,6 +6,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- The generated dbt documentation is published with the site at `/dbt/` and linked from
+  the footer as Warehouse models. The site workflow generates it from the project files
+  against an in-memory database, so it carries every description and the lineage but no
+  column types, and rebuilds the site when a dbt file changes.
+- `tests/test_dbt_docs.py`: every model has a description, every column a schema file lists
+  has one, and every column of every table the site publishes is listed. It reads the
+  schema files and the committed export, so it runs in CI without a warehouse. It found
+  fifteen listed columns the descriptions had missed. `types-PyYAML` joins the development
+  dependencies so the test type-checks.
+- Column descriptions for every dimension and fact table, with shared doc blocks for the
+  columns that recur across models: the CIK, the registrant name, the quarter end, the
+  metric tier, the cycle name, balance provenance and the policy rate. The marts the site
+  reads are described column by column as well, and so are the intermediate and staging
+  models.
 - The data health page at `/health`, as specification 8 describes it: the outcome of every
   dbt test by the model it reads, with the two warnings named and explained; bank-quarters
   by comparability tier for every year; each source with its last load, span of data and
