@@ -426,6 +426,9 @@ models:
       analysis uses (decision 0043).
     columns:
       - name: sample
+        description: >
+          `headline`, robustness variants `R1` to `R4`, or `R4+recovered` with First
+          Republic and Signature.
         tests:
           - unique
           - not_null
@@ -433,12 +436,15 @@ models:
               arguments:
                 values: [headline, R1, R2, R3, R4, R4+recovered]
       - name: filers
+        description: Filers in the sample.
         tests: [not_null]
       - name: spearman
         description: >
           Spearman correlation between calibration and test betas across the sample.
         tests: [not_null]
       - name: p_value
+        description: >
+          One-sided permutation p-value for a positive correlation, 100,000 permutations.
         tests: [not_null]
       - name: undefined_resamples
         description: Bootstrap resamples with no defined correlation, left out of the interval.
@@ -616,6 +622,9 @@ models:
         description: Null where the report was never filed.
         tests: [unique]
       - name: verdict
+        description: >
+          `on_time`, `within_extension`, `late` or `not_filed` (decision 0048). Null where
+          the report is not judged.
         tests:
           - accepted_values:
               arguments:
@@ -709,8 +718,10 @@ models:
       fact, beta and filing signal is keyed on a calendar quarter end.
     columns:
       - name: quarter_end
+        description: The calendar quarter end.
         tests: [unique, not_null]
       - name: quarter_label
+        description: The quarter as a label, such as 2022Q1.
         tests: [unique, not_null]
       - name: cycle_name
         description: The study cycle the quarter falls in, inclusive of both ends; null outside both.

@@ -17,10 +17,15 @@ models:
                 to: source('raw', 'universe')
                 field: cik
       - name: period_end
+        description: End of the period a duration fact covers, or the instant.
         tests: [not_null]
       - name: value
+        description: The value in dollars, as filed.
         tests: [not_null]
       - name: periodicity
+        description: >
+          The length of the period classified from its span in days, not from the fiscal
+          period label.
         tests:
           - accepted_values:
               arguments:
@@ -104,8 +109,10 @@ models:
       history read.
     columns:
       - name: accession_number
+        description: The filing's EDGAR accession number.
         tests: [unique, not_null]
       - name: cik
+        description: "{{ doc('cik') }}"
         tests:
           - not_null
           - relationships:
@@ -132,6 +139,7 @@ models:
         description: The period the filing covers, or the period of the report it amends or delays.
         tests: [not_null]
       - name: filing_date
+        description: The day EDGAR dated the filing.
         tests: [not_null]
       - name: days_after_period
         description: Calendar days from the end of the period to the filing date.

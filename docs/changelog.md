@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `tests/test_dbt_docs.py`: every model has a description, every column a schema file lists
+  has one, and every column of every table the site publishes is listed. It reads the
+  schema files and the committed export, so it runs in CI without a warehouse. It found
+  fifteen listed columns the descriptions had missed. `types-PyYAML` joins the development
+  dependencies so the test type-checks.
 - Column descriptions for every dimension and fact table, with shared doc blocks for the
   columns that recur across models: the CIK, the registrant name, the quarter end, the
   metric tier, the cycle name, balance provenance and the policy rate. The marts the site
