@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- The generated dbt documentation is published with the site at `/dbt/` and linked from
+  the footer as Warehouse models. The site workflow generates it from the project files
+  against an in-memory database, so it carries every description and the lineage but no
+  column types, and rebuilds the site when a dbt file changes.
 - `tests/test_dbt_docs.py`: every model has a description, every column a schema file lists
   has one, and every column of every table the site publishes is listed. It reads the
   schema files and the committed export, so it runs in CI without a warehouse. It found

@@ -7,3 +7,9 @@ marketscope:
       type: duckdb
       path: "../../data/marketscope.duckdb"
       threads: 4
+    # The documentation published with the site is generated in CI, where no warehouse
+    # exists. An in-memory database parses the project and, with --empty-catalog, is never
+    # queried; the docs carry every description and the lineage, without column types.
+    docs:
+      type: duckdb
+      path: ":memory:"
