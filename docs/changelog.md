@@ -114,6 +114,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- Specification 7.1 said macros covered tag-fallback resolution and cycle windows. Neither
+  has been a macro since decision 0024 moved the panel into a Python model; the statement
+  now says where each lives.
 - On a phone, a test name in the data health page's warnings ran past the screen, having
   nowhere to break, and figures set in a row of four stacked one to a line. Lists may break
   a long word, and the figures sit two to a row.

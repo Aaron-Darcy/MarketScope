@@ -441,8 +441,12 @@ The site does not read the warehouse. The tables it reads are exported to Parque
 `data/site/` and committed, so a public build needs nothing that cannot be checked out. See
 decision 0044.
 
-Sources carry freshness checks. Macros cover tag-fallback resolution and cycle-window
-logic. Generated dbt documentation is published alongside the site.
+Sources carry freshness checks dated by their data, except the FFIEC archives, which are a
+fixed set of quarters. Tag-fallback resolution lives in the `marketscope` library rather
+than in macros, since the panel is resolved in a Python model (decision 0024), and cycle
+windows are derived in `int_rate_cycles` and `dim_rate_cycle`. The one macro records each
+test's latest outcome in the warehouse for the data health page (decision 0052). Generated
+dbt documentation is published alongside the site.
 
 ### 7.2 Tests
 
@@ -556,6 +560,7 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-11-23 | Section 7.1 no longer says macros resolve tag fallbacks and cycle windows: since decision 0024 the first is in the library and the second in two models. Freshness checks and the test-results macro are recorded as built. |
 | 2026-11-17 | `mart_edgar_coverage` added to 7.1: the two counts of the EDGAR coverage gap section 4 publishes on the data health page, read from the committed reference audit. |
 | 2026-11-16 | `mart_pipeline_status` added to 7.1: each source's last load, rows and span of data, for the data health page. |
 | 2026-11-15 | `int_bank_universe` leaves 7.1: membership is decided outside the warehouse and committed as a seed (decision 0018), and `dim_bank` is the member dimension. `dim_date` is built at the quarterly grain of the panel. See decision 0051. |
