@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- Methodology section 12, pipeline health: how the test results, coverage, freshness, EDGAR
+  gap and documentation on the data health page are produced, and what is not built.
 - The generated dbt documentation is published with the site at `/dbt/` and linked from
   the footer as Warehouse models. The site workflow generates it from the project files
   against an in-memory database, so it carries every description and the lineage but no
