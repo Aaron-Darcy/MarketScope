@@ -2213,3 +2213,41 @@ and a test that is deleted keeps its last row until the table is cleared; the ex
 only tests the current project defines. Run times are kept in the warehouse and not
 published, since the export is committed later than the build and a time on the site would
 date the build, not the page.
+
+---
+
+## 0053 — Close Milestone 5
+
+**Date** 2026-11-24
+**Status** Accepted
+
+**Context.** Milestone 5 delivers the filing behaviour case study, the data health page, and
+the dbt tests and documentation, and exits when tests are green and coverage is published.
+
+- The filing behaviour study ran once on the plan of 0049: 0.533, one-sided p 0.026, with a
+  member interval of 0.478 to 0.585 reported beside it (0050). Its page is built, and every
+  bank page carries the filing history 0047 carried into this milestone.
+- The data health page shows the outcome of every test, coverage by tier and year, each
+  source's last load and the EDGAR coverage gap, each from a table the warehouse builds.
+- A full `dbt build` runs 275 nodes: every test passes except the two warn-severity tests
+  whose findings methodology section 10 carries. The sources carry freshness checks.
+- Every model and column is described, a test requires it, and the documentation is
+  published with the site.
+
+**Decision.** Milestone 5 is closed. Carried, not finished:
+
+- run-on-run change detection of row counts and tier coverage (specification 7.2), which
+  needs a run to compare with and belongs to the scheduled refresh;
+- the freshness checks, which nothing runs on a schedule and which today report the SEC load
+  of 9 September as stale;
+- the three most serious deadline breaches, which the filing behaviour outcome cannot score
+  (methodology 6.2).
+
+**Alternatives.** Hold the milestone until the freshness checks pass. They fail because the
+data has not been reloaded since September, which the refresh of Milestone 6 exists to do;
+reloading by hand to pass them would make the milestone's exit say something about a run
+that nothing repeats.
+
+**Consequences.** Milestone 6 can start: the scheduled refresh, the methodology page on the
+site, and the README. The refresh has to rebuild without the FFIEC archives, which are
+downloaded by hand (0038), and that is its first problem.

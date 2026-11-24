@@ -441,8 +441,12 @@ The site does not read the warehouse. The tables it reads are exported to Parque
 `data/site/` and committed, so a public build needs nothing that cannot be checked out. See
 decision 0044.
 
-Sources carry freshness checks. Macros cover tag-fallback resolution and cycle-window
-logic. Generated dbt documentation is published alongside the site.
+Sources carry freshness checks dated by their data, except the FFIEC archives, which are a
+fixed set of quarters. Tag-fallback resolution lives in the `marketscope` library rather
+than in macros, since the panel is resolved in a Python model (decision 0024), and cycle
+windows are derived in `int_rate_cycles` and `dim_rate_cycle`. The one macro records each
+test's latest outcome in the warehouse for the data health page (decision 0052). Generated
+dbt documentation is published alongside the site.
 
 ### 7.2 Tests
 
@@ -492,7 +496,7 @@ search and filter (decision 0046).
 | 2 | Harmonisation, bank-quarter panel, restatement precedence, entity events, beta | `fct_deposit_beta` populated with tiers. **Passed:** 102 rows for 51 members across both cycles, 89 betas, each carrying both endpoint tiers and a flag for material entity events; 3,066 bank-quarters resolved; 48,206 revisions and 53 verified entity events recorded; 100 dbt tests, 2 warning by design. Bank-quarter event flags move to `fct_bank_quarter` at Milestone 4 (decision 0033) |
 | 3 | Cycles, rank persistence, survivorship sensitivity, regulatory validation | Headline figure exists and is defensible. **Passed:** Spearman +0.590 across 22 filers, p 0.002, on the plan pre-registered in 6.1; robustness variants +0.534 to +0.629; +0.640 with SVB, First Republic and Signature; tag mapping within 1.1bp of Call Reports at the median; endpoint averaging 0.6bp at the median, headline +0.617 on reported averages (decision 0041) |
 | 4 | Site: overview, bank explorer, comparison, primary case study; `fct_bank_quarter` with entity event flags | Deploys publicly. **Passed:** deployed to GitHub Pages on 4 November 2026 from `main`, four pages reading the committed export; the bank explorer's filing history moves to Milestone 5 (decision 0047) |
-| 5 | Filing behaviour case study, data health page, dbt tests and docs | Tests green, coverage published |
+| 5 | Filing behaviour case study, data health page, dbt tests and docs | Tests green, coverage published. **Passed:** filing behaviour shown at 0.533 on the plan of 6.2, with a member interval including 0.5 (decision 0050); data health page published with every test's outcome, coverage by tier and year, freshness and the EDGAR gap; 275 dbt nodes, two warnings by design; every model and column documented and the docs published (decision 0053) |
 | 6 | Methodology, README, scheduled refresh | Unattended refresh runs green |
 
 ### 9.1 Feasibility gate
@@ -556,6 +560,8 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-11-24 | Milestone 5 closed: the filing behaviour study, the data health page and the dbt documentation are built and published. Run-on-run change detection moves to the scheduled refresh. See decision 0053. |
+| 2026-11-23 | Section 7.1 no longer says macros resolve tag fallbacks and cycle windows: since decision 0024 the first is in the library and the second in two models. Freshness checks and the test-results macro are recorded as built. |
 | 2026-11-17 | `mart_edgar_coverage` added to 7.1: the two counts of the EDGAR coverage gap section 4 publishes on the data health page, read from the committed reference audit. |
 | 2026-11-16 | `mart_pipeline_status` added to 7.1: each source's last load, rows and span of data, for the data health page. |
 | 2026-11-15 | `int_bank_universe` leaves 7.1: membership is decided outside the warehouse and committed as a seed (decision 0018), and `dim_bank` is the member dimension. `dim_date` is built at the quarterly grain of the panel. See decision 0051. |
