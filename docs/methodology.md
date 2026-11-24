@@ -8,15 +8,15 @@ made. This document says how, in enough detail to reproduce every figure from a 
 checkout. Decisions are cited by number, for example (0021), and specification sections as
 "specification 3.1".
 
-**State at writing, 5 November 2026: Milestone 5 in progress.** Milestone 4 closed on
-5 November (0047), with the site deployed publicly. Everything up to `fct_deposit_beta` is
-built and tested, with the table of revisions, the entity events and their materiality, and
-the member dimension. The pre-registered persistence result, its robustness variants and
-the survivorship comparison are computed (section 6.1), and the metric is validated against
-Call Reports (sections 7.4 and 7.5), including the error of endpoint averaging (section
-7.6). `fct_bank_quarter` flags individual bank-quarters (section 8.3), and the site reads
-the marts of section 11 through a committed export. The filing-behaviour study of
-specification 1.1 is computed on its pre-registered plan (section 6.2).
+**State at writing, 24 November 2026: Milestone 6 in progress.** Milestone 5 closed on
+24 November (0053). Everything up to `fct_deposit_beta` is built and tested, with the table
+of revisions, the entity events and their materiality, and the member dimension. The
+pre-registered persistence result, its robustness variants and the survivorship comparison
+are computed (section 6.1), and the metric is validated against Call Reports (sections 7.4
+and 7.5), including the error of endpoint averaging (section 7.6). The filing behaviour
+study is computed on its pre-registered plan (section 6.2). The site reads the marts of
+section 11 through a committed export, and its data health page is produced as section 12
+describes. Nothing yet refreshes the data on a schedule.
 Each section says which parts are in force and which are still to be built. A planned
 control is never written up as a working one.
 

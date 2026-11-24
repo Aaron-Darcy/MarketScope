@@ -4,6 +4,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ## [Unreleased]
 
+### Changed
+
+- Milestone 5 is closed (decision 0053). The README states the filing behaviour result
+  beside the headline and records Milestone 6 as in progress.
+
 ### Added
 
 - Methodology section 12, pipeline health: how the test results, coverage, freshness, EDGAR
