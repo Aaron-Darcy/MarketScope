@@ -4,6 +4,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ## [Unreleased]
 
+### Added
+
+- `data/ffiec/call_items.parquet`: the Call Report items of the regulatory groups'
+  institutions, committed so a run without the hand-downloaded archives can rebuild the
+  averaging error (decision 0054). The pipeline writes it whenever it reads the archives
+  and loads it when they are absent.
+
 ### Changed
 
 - Milestone 5 is closed (decision 0053). The README states the filing behaviour result

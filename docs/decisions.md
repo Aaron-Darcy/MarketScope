@@ -2251,3 +2251,37 @@ that nothing repeats.
 **Consequences.** Milestone 6 can start: the scheduled refresh, the methodology page on the
 site, and the README. The refresh has to rebuild without the FFIEC archives, which are
 downloaded by hand (0038), and that is its first problem.
+
+---
+
+## 0054 — Commit the Call Report items the warehouse reads
+
+**Date** 2026-11-24
+**Status** Accepted. Amends 0038 and 0044.
+
+**Context.** Milestone 6 exits when an unattended refresh runs green. A refresh rebuilds the
+warehouse from its sources, and one source cannot be fetched: the FFIEC's bulk Call Report
+archives, downloaded by hand because the FFIEC's site serves them through an interactive
+form (0038). Without them `stg_ffiec__deposit_balances` is empty, the averaging error of
+methodology 7.6 is unmeasured, and the tests that hold it fail. The archives carry every
+Call Report filer, about 961,000 rows of the items the warehouse keeps, and are hundreds of
+megabytes. The warehouse reads the 111 institutions of the pinned regulatory groups: 19,936
+rows, 69 kilobytes as Parquet.
+
+**Decision.** `data/ffiec/call_items.parquet` holds the Call Report items of every
+institution BankFind returns for the regulatory groups, in key order, and is committed. The
+pipeline writes it whenever it reads the archives, and loads it when the archives are
+absent. With neither it fails, as before.
+
+**Alternatives.** Leave the averaging error out of an unattended refresh: the refresh would
+then publish a warehouse whose validation differs from the one the methodology reports.
+Script the download: the FFIEC's form-driven download is not a documented interface, and a
+refresh that breaks when the form changes is worse than one that reads a reviewed file.
+Commit the archives: hundreds of megabytes for a 69 kilobyte subset.
+
+**Consequences.** A warehouse built from the extract matches one built from the archives in
+every table but the pipeline status, which records the smaller load. Checked on the current
+build: 22 tables compared, the same rows in each. The quarters the averaging error covers
+change only when someone downloads more archives and reruns the pipeline, which rewrites the
+extract in the same commit as the result it changes. Raw rows for institutions outside the
+groups are no longer reproducible from the repository, and nothing reads them.

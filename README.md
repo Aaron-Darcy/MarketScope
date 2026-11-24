@@ -158,7 +158,8 @@ Load the committed universe, its filings, the rate series and the Call Report de
 figures used for validation into DuckDB. The FFIEC's bulk Call Report archives, which
 measure the averaging error, cannot be fetched by the pipeline and are read from
 `data/raw/ffiec/` once downloaded by hand; methodology section 1.1 lists the quarters.
-`--skip-ffiec` loads everything else without them:
+Without them the pipeline loads the committed extract of the items the warehouse reads,
+`data/ffiec/call_items.parquet`, which it rewrites whenever it reads the archives:
 
 ```
 python -m marketscope.pipeline
