@@ -8,15 +8,15 @@ made. This document says how, in enough detail to reproduce every figure from a 
 checkout. Decisions are cited by number, for example (0021), and specification sections as
 "specification 3.1".
 
-**State at writing, 5 November 2026: Milestone 5 in progress.** Milestone 4 closed on
-5 November (0047), with the site deployed publicly. Everything up to `fct_deposit_beta` is
-built and tested, with the table of revisions, the entity events and their materiality, and
-the member dimension. The pre-registered persistence result, its robustness variants and
-the survivorship comparison are computed (section 6.1), and the metric is validated against
-Call Reports (sections 7.4 and 7.5), including the error of endpoint averaging (section
-7.6). `fct_bank_quarter` flags individual bank-quarters (section 8.3), and the site reads
-the marts of section 11 through a committed export. The filing-behaviour study of
-specification 1.1 is computed on its pre-registered plan (section 6.2).
+**State at writing, 24 November 2026: Milestone 6 in progress.** Milestone 5 closed on
+24 November (0053). Everything up to `fct_deposit_beta` is built and tested, with the table
+of revisions, the entity events and their materiality, and the member dimension. The
+pre-registered persistence result, its robustness variants and the survivorship comparison
+are computed (section 6.1), and the metric is validated against Call Reports (sections 7.4
+and 7.5), including the error of endpoint averaging (section 7.6). The filing behaviour
+study is computed on its pre-registered plan (section 6.2). The site reads the marts of
+section 11 through a committed export, and its data health page is produced as section 12
+describes. Nothing yet refreshes the data on a schedule.
 Each section says which parts are in force and which are still to be built. A planned
 control is never written up as a working one.
 
@@ -1426,16 +1426,65 @@ python analysis/milestone5/filing_behaviour.py     # section 6.2
 python analysis/universe/reference_audit.py        # section 2.3
 ```
 
-`dbt build` also builds what the site reads: `fct_bank_quarter`, `mart_bank_overview` and
-`mart_cross_bank_comparison`. The last places every member in the pre-registered samples
-through the persistence library, so its headline and variant flags, ranks and quartiles are
-those of section 6.1 (0042), and a test holds its betas to `fct_deposit_beta`.
+`dbt build` also builds every table the site reads, and `python -m marketscope.site_data`
+exports them to `data/site/`. `mart_cross_bank_comparison` places every member in the
+pre-registered samples through the persistence library, so its headline and variant flags,
+ranks and quartiles are those of section 6.1 (0042), and a test holds its betas to
+`fct_deposit_beta`. `mart_filing_behaviour` computes the result of section 6.2 through the
+filing behaviour library on its own seed, and a test holds its signal counts to
+`mart_filing_signal`.
 
-`dbt build` currently reports two warnings, from the cost and derived-quarter tests in
-section 10. The beta range test is also warn-severity and currently passes.
-Outputs are written to each script's `output/` directory. Every figure in this document was
-read from those outputs or from the warehouse after the build above, between 4 and 29
-October 2026. The SEC filings and the rate series were loaded on 9 September 2026, the
+`dbt build` currently runs 275 nodes and reports two warnings, from the cost and
+derived-quarter tests in section 10. The beta range test is also warn-severity and
+currently passes. Outputs are written to each script's `output/` directory. Every figure in
+this document was read from those outputs or from the warehouse after the build above,
+between 4 October and 18 November 2026. The SEC filings and the rate series were loaded on 9 September 2026, the
 BankFind Call Report figures in October 2026, and the FFIEC archives are those the FFIEC
 published on 15 October 2026.
 Because EDGAR data is live, a later load can differ wherever a filer has restated.
+
+---
+
+## 12. Pipeline health
+
+What the data health page shows, and how each part is produced. Nothing on it is entered by
+hand; each section reads a table the warehouse builds.
+
+**Tests.** dbt reports test results only to the console and to a file each run overwrites.
+A run hook, `record_test_results`, keeps the latest outcome of every data test in the
+warehouse table `dbt_test_results`, replacing the rows of the tests each invocation ran and
+removing those of tests the project no longer defines (0052). The export publishes each
+test's name, status, severity, failing rows and the models it reads, and not its run time,
+which would date the build rather than the page. At the last full build 243 tests ran: 241
+pass and two warn, by design, on the findings of section 10.
+
+**Coverage.** `mart_data_quality` counts the calendar bank-quarters of `fct_bank_quarter` by
+tier and year, with a quarter that resolves a balance and no cost counted as `none`. A test
+holds the counts to the fact table. Of 3,141 calendar bank-quarters, 97 percent resolve a
+cost and 74 percent resolve it at tier 1. The 17 fiscal quarters of Discover and Goldman
+Sachs that end off the calendar quarter are not counted, which is why tier 1 shows 2,312
+against the 2,323 of specification 3.1.
+
+**Freshness.** Each raw source except the FFIEC archives carries a dbt freshness check,
+dated by its data rather than its load, since the raw tables record no load time per row:
+the newest filing, fact, FRED month or Call Report quarter. Thresholds follow publication:
+14 days to warn and 45 to fail for the filing index, 45 and 120 for company facts, 60 and
+120 for FRED, 160 and 250 for BankFind. `mart_pipeline_status` gives each source's last
+load, row count and span of data, and the age of its newest data at the load, not today,
+since the site is built from a committed export. The FFIEC archives are a fixed set of
+quarters downloaded by hand to measure one error (0038) and are not checked.
+
+**What EDGAR cannot reach.** `mart_edgar_coverage` reads the committed output of the
+reference audit of section 2.3 through a dbt source on the file, so the 40 groups EDGAR
+reaches, the 3 with no registered securities and the 7 foreign banking organisations are
+the audit's own and are not recomputed.
+
+**Documentation.** Every model and column is described in its schema file, with doc blocks
+for columns that recur, and `tests/test_dbt_docs.py` requires it. The site workflow
+generates the documentation from the project files against an in-memory database and
+publishes it at `/dbt/` on the site; it carries descriptions and lineage but not column
+types, which only a catalog of a built warehouse supplies.
+
+**Not yet built.** Specification 7.2 names row-count and tier-coverage change detection
+between runs. Nothing compares one build with the last; that belongs to the scheduled
+refresh of Milestone 6, which is the first thing that will run builds unattended.

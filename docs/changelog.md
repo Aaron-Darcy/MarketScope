@@ -4,8 +4,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ## [Unreleased]
 
+### Changed
+
+- Milestone 5 is closed (decision 0053). The README states the filing behaviour result
+  beside the headline and records Milestone 6 as in progress.
+
 ### Added
 
+- Methodology section 12, pipeline health: how the test results, coverage, freshness, EDGAR
+  gap and documentation on the data health page are produced, and what is not built.
 - The generated dbt documentation is published with the site at `/dbt/` and linked from
   the footer as Warehouse models. The site workflow generates it from the project files
   against an in-memory database, so it carries every description and the lineage but no
@@ -112,6 +119,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- Specification 7.1 said macros covered tag-fallback resolution and cycle windows. Neither
+  has been a macro since decision 0024 moved the panel into a Python model; the statement
+  now says where each lives.
 - On a phone, a test name in the data health page's warnings ran past the screen, having
   nowhere to break, and figures set in a row of four stacked one to a line. Lists may break
   a long word, and the figures sit two to a row.
