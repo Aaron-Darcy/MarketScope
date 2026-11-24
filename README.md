@@ -15,10 +15,11 @@ project measures deposit beta for US bank holding companies directly from XBRL f
 data, calibrates it over the 2015–2019 tightening cycle, and tests whether the resulting
 cross-bank ordering holds during the far faster 2022–2023 cycle.
 
-**Status: Milestone 5, filing behaviour and data health.** Milestone 4 closed on 5 November
-2026: the site is live at <https://aaron-darcy.github.io/MarketScope/>, with an overview, a
-bank explorer, the cross-bank comparison and the persistence case study, each reading every
-figure from the warehouse through a committed export. Cost of deposits is
+**Status: Milestone 6, scheduled refresh and methodology.** Milestone 5 closed on 24
+November 2026. The site is live at <https://aaron-darcy.github.io/MarketScope/>, with an
+overview, a bank explorer, the cross-bank comparison, the persistence and filing behaviour
+case studies and a data health page, each reading every figure from the warehouse through a
+committed export. Cost of deposits is
 resolved for 3,066 bank-quarters across the largest fifty deposit-taking US filers and
 one pinned terminal filer, each at a stated comparability tier,
 and `fct_deposit_beta` carries a tiered beta for every member in both study cycles, with a
@@ -33,6 +34,13 @@ betas is **+0.59** (one-sided permutation p = 0.002; 95 percent bootstrap interv
 again in 2022–2023, most clearly at the fast end, where five of the six fastest repricers
 stayed among the six fastest. All four pre-registered robustness variants agree, at 0.53 to
 0.63.
+
+**Filing behaviour, the secondary question, also pre-registered:** a quarter in which a
+bank files late, amends a report or restates a headline figure is followed by weaker deposit
+growth than one without slightly more often than chance would have it, 0.533 against 0.5
+(one-sided p = 0.026). Resampling banks rather than bank-quarters gives an interval of 0.48
+to 0.58, which takes in 0.5, so the result is reported as shown and weak. Missed deadlines
+carry most of it. See [docs/methodology.md](docs/methodology.md) section 6.2.
 
 **Validated against regulatory filings.** At tier 1 the XBRL cost of deposits agrees with
 the figure computed from the same banks' Call Reports to a median of 1.1 basis points, and
