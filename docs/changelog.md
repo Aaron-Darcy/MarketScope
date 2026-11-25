@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `python -m marketscope.refresh`: load every source, `dbt build`, `dbt source freshness`,
+  export to a staging directory, compare with the committed export, and replace it only if
+  the comparison accepts it, writing the comparison as Markdown. A failure at any step
+  leaves the committed export as it was.
 - `marketscope.export_changes`: the row-count and tier-coverage change detection of
   specification 7.2. A new export is compared with the committed one and refused if a table
   loses more than 2 percent of its rows or disappears, or the tier 1 share of bank-quarters
