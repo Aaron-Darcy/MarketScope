@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `marketscope.export_changes`: the row-count and tier-coverage change detection of
+  specification 7.2. A new export is compared with the committed one and refused if a table
+  loses more than 2 percent of its rows or disappears, or the tier 1 share of bank-quarters
+  falls by more than 2 points (decision 0055).
 - `data/ffiec/call_items.parquet`: the Call Report items of the regulatory groups'
   institutions, committed so a run without the hand-downloaded archives can rebuild the
   averaging error (decision 0054). The pipeline writes it whenever it reads the archives

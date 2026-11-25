@@ -2285,3 +2285,41 @@ build: 22 tables compared, the same rows in each. The quarters the averaging err
 change only when someone downloads more archives and reruns the pipeline, which rewrites the
 extract in the same commit as the result it changes. Raw rows for institutions outside the
 groups are no longer reproducible from the repository, and nothing reads them.
+
+---
+
+## 0055 — Refresh weekly into a pull request, and refuse an export that shrinks
+
+**Date** 2026-11-25
+**Status** Accepted. Amends 0044.
+
+**Context.** Specification 7 schedules a weekly refresh on GitHub Actions, and Milestone 6
+exits when it runs green unattended. The site publishes only what is committed to
+`data/site/` (0044), so a refresh that changes a figure changes the repository. Specification
+7.2 also asks for row-count and tier-coverage change detection between runs, which decision
+0053 carried here. A refresh can go wrong without failing: an SEC request that times out is
+retried and then skipped, and a filer that loads half its facts resolves fewer quarters
+rather than none.
+
+**Decision.** A workflow runs every Monday. It loads every source, the FFIEC items from the
+committed extract (0054), builds the warehouse with `dbt build`, runs `dbt source freshness`,
+and exports the site's tables to a staging directory. The new export is compared with the
+committed one, and is refused if any table loses more than 2 percent of its rows, a table
+disappears, or the tier 1 share of bank-quarters falls by more than 2 points. An accepted
+export that differs from the committed one is opened as a pull request with the comparison
+in its description, rather than pushed to `main`. A refused one fails the run.
+
+**Alternatives.** Push to `main` directly: the site would then publish figures nobody
+reviewed, and 0044 made a change of published figure a reviewable commit for that reason.
+Compare against the previous run's warehouse: no warehouse persists between runs, and the
+committed export is the record of what was last published, which is what a reader would
+see change. Refuse any loss of rows: a filer's restatement can merge two periods or retire
+a fact, and a small loss is ordinary; two percent is about a filer's worth of quarters in
+the panel.
+
+**Consequences.** A pull request opened by the workflow's own token does not trigger the CI
+or site workflows on it, so the checks run when it is merged rather than before; a person
+reviewing it sees the comparison but not a fresh test run. The SEC user agent and FRED key
+are repository secrets. The study's results are computed on the cycles of 2015 to 2023 and
+do not move with a new quarter; what a refresh changes is the latest quarters on the bank
+pages, the filing history, and any figure a restatement touches.
