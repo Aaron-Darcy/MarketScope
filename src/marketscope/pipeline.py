@@ -170,20 +170,67 @@ def load_fdic(connection: duckdb.DuckDBPyConnection, report: LoadReport) -> None
     )
 
 
-def load_ffiec(connection: duckdb.DuckDBPyConnection, report: LoadReport, directory: Path) -> None:
+def write_ffiec_extract(connection: duckdb.DuckDBPyConnection, path: Path) -> int:
+    """Write the Call Report items of the regulatory groups' institutions to a Parquet file.
+
+    The archives hold every Call Report filer and are downloaded by hand (decision 0038).
+    The warehouse reads only the institutions of the pinned regulatory groups, so those rows
+    are committed, and a run without the archives loads them instead (decision 0054). Rows
+    are written in key order, so an unchanged load writes the same file.
+    """
+    [(institutions,)] = connection.execute(
+        "select count(distinct cert) from raw.fdic_financials"
+    ).fetchall()
+    if institutions == 0:
+        raise ValueError("no BankFind institutions are loaded to select Call Report items for")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    columns = ", ".join(store.FFIEC_COLUMNS)
+    connection.sql(
+        f"""
+        select {columns}
+        from raw.ffiec_call_items
+        where cert in (select cert from raw.fdic_financials)
+        order by report_date, cert, item
+        """
+    ).write_parquet(str(path), compression="zstd")
+    [(rows,)] = connection.execute("select count(*) from read_parquet(?)", [str(path)]).fetchall()
+    return int(rows)
+
+
+def load_ffiec(
+    connection: duckdb.DuckDBPyConnection,
+    report: LoadReport,
+    directory: Path,
+    extract: Path = ffiec.EXTRACT_PATH,
+) -> None:
     """Load the deposit items of every bulk Call Report archive in a directory.
 
-    The archives are downloaded by hand (decision 0038), so an empty directory is recorded
-    as a failure rather than loaded as an empty table: a warehouse that silently lost its
-    averages would report the averaging error as unmeasured without saying why. A malformed
-    archive is recorded as a failure and leaves the previous load intact, since loading the
-    quarters that parsed would describe a set of quarters nobody chose.
+    The archives are downloaded by hand (decision 0038). Where they are present they are
+    read and the committed extract is rewritten from them; where they are absent the extract
+    is loaded instead, which is how an unattended run rebuilds the averaging error (decision
+    0054). With neither, the run fails rather than loading an empty table: a warehouse that
+    silently lost its averages would report the averaging error as unmeasured without saying
+    why. A malformed archive is recorded as a failure and leaves the previous load intact,
+    since loading the quarters that parsed would describe a set of quarters nobody chose.
     """
     try:
         paths = ffiec.archives(directory) if directory.is_dir() else []
         if not paths:
-            report.failures.append(f"FFIEC: no bulk Call Report archives in {directory}")
-            logger.error("No FFIEC archives in %s", directory)
+            if not extract.is_file():
+                report.failures.append(
+                    f"FFIEC: no bulk Call Report archives in {directory} and no extract at {extract}"
+                )
+                logger.error("No FFIEC archives in %s and no extract at %s", directory, extract)
+                return
+            logger.info("No FFIEC archives in %s; loading the extract %s", directory, extract)
+            columns = ", ".join(store.FFIEC_COLUMNS)
+            with store.replacing(connection, "ffiec_call_items", store.FFIEC_COLUMNS) as appender:
+                appender.append(
+                    connection.execute(
+                        f"select {columns} from read_parquet(?)", [str(extract)]
+                    ).fetchall()
+                )
+            report.counts["ffiec_call_items"] = appender.rows
             return
         with store.replacing(connection, "ffiec_call_items", store.FFIEC_COLUMNS) as appender:
             for path in paths:
@@ -194,6 +241,8 @@ def load_ffiec(connection: duckdb.DuckDBPyConnection, report: LoadReport, direct
         logger.error("FFIEC load failed: %s", error)
         return
     report.counts["ffiec_call_items"] = appender.rows
+    written = write_ffiec_extract(connection, extract)
+    logger.info("Wrote %d Call Report items to %s", written, extract)
 
 
 def run(

@@ -4,8 +4,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ## [Unreleased]
 
+### Added
+
+- `.github/workflows/refresh.yml`: the refresh every Monday at 06:17 UTC and on demand.
+  An export that changes is opened as a pull request with the comparison as its
+  description; a refused one fails the run and uploads dbt's results.
+- `python -m marketscope.refresh`: load every source, `dbt build`, `dbt source freshness`,
+  export to a staging directory, compare with the committed export, and replace it only if
+  the comparison accepts it, writing the comparison as Markdown. A failure at any step
+  leaves the committed export as it was.
+- `marketscope.export_changes`: the row-count and tier-coverage change detection of
+  specification 7.2. A new export is compared with the committed one and refused if a table
+  loses more than 2 percent of its rows or disappears, or the tier 1 share of bank-quarters
+  falls by more than 2 points (decision 0055).
+- `data/ffiec/call_items.parquet`: the Call Report items of the regulatory groups'
+  institutions, committed so a run without the hand-downloaded archives can rebuild the
+  averaging error (decision 0054). The pipeline writes it whenever it reads the archives
+  and loads it when they are absent.
+
 ### Changed
 
+- Methodology section 12 describes the refresh and its change detection, which it listed as
+  not yet built.
 - Milestone 5 is closed (decision 0053). The README states the filing behaviour result
   beside the headline and records Milestone 6 as in progress.
 

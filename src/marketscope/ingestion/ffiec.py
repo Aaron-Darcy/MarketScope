@@ -16,6 +16,10 @@ from marketscope.panel import quarter_end
 
 FFIEC_DIR = Path("data/raw/ffiec")
 
+# The items of the regulatory groups' institutions, committed so a run without the archives
+# can rebuild the averaging error (decision 0054).
+EXTRACT_PATH = Path("data/ffiec/call_items.parquet")
+
 ARCHIVE_PATTERN = re.compile(r"FFIEC CDR Call Bulk All Schedules (\d{2})(\d{2})(\d{4})\.zip")
 
 # Schedule RC-K reports quarterly averages. RC-E and RC report the quarter-end balances of
