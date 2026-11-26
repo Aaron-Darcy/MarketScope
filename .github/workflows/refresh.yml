@@ -1,0 +1,88 @@
+name: refresh
+
+# The weekly refresh of decision 0055: reload every source, rebuild the warehouse, check
+# freshness, and compare the new export with the committed one. An accepted export that
+# differs is opened as a pull request rather than pushed, so the site's figures change only
+# through a reviewed commit (decision 0044).
+
+on:
+  schedule:
+    # Mondays, after the weekend's EDGAR filings are indexed and before the US market opens.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      # The SEC rejects requests without a contact-bearing user agent, and FRED requires a
+      # key; both are repository secrets. The FFIEC items load from the committed extract
+      # (decision 0054).
+      - name: Refresh
+        env:
+          MARKETSCOPE_SEC_USER_AGENT: ${{ secrets.MARKETSCOPE_SEC_USER_AGENT }}
+          MARKETSCOPE_FRED_API_KEY: ${{ secrets.MARKETSCOPE_FRED_API_KEY }}
+        run: python -m marketscope.refresh --summary "$RUNNER_TEMP/refresh.md"
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/refresh.md" ]; then
+            cat "$RUNNER_TEMP/refresh.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # A failed build leaves its results here, which is where to look first.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: dbt-target
+          path: |
+            transform/dbt/target/run_results.json
+            transform/dbt/target/sources.json
+            transform/dbt/logs/
+          if-no-files-found: ignore
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/; then
+            echo "The export is unchanged; nothing to propose."
+            exit 0
+          fi
+          week="$(date -u +%Y-%m-%d)"
+          branch="refresh/$week"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/site data/ffiec
+          git commit \
+            -m "build: refresh the export for the week of $week" \
+            -m "Opened by the scheduled refresh. The comparison with the export it replaces is in the pull request."
+          git push origin "$branch"
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "build: refresh the export for the week of $week" \
+            --body-file "$RUNNER_TEMP/refresh.md"
