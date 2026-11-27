@@ -24,6 +24,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Changed
 
+- Methodology section 12 describes the refresh and its change detection, which it listed as
+  not yet built.
 - Milestone 5 is closed (decision 0053). The README states the filing behaviour result
   beside the headline and records Milestone 6 as in progress.
 
