@@ -7,12 +7,14 @@ on:
       - "site/**"
       - "data/site/**"
       - "transform/dbt/**"
+      - "docs/methodology.md"
       - ".github/workflows/site.yml"
   pull_request:
     paths:
       - "site/**"
       - "data/site/**"
       - "transform/dbt/**"
+      - "docs/methodology.md"
       - ".github/workflows/site.yml"
   workflow_dispatch:
 

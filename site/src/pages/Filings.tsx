@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { useSite } from '../app/site';
 import { useChartTheme } from '../app/theme';
@@ -222,8 +222,8 @@ export function Filings() {
             </li>
             <li>
               Anything about failure or distress, which the study does not predict. The{' '}
-              <a href={`${METHODOLOGY}#62-filing-behaviour`}>methodology</a> gives the method and
-              every limitation.
+              <Link to={`${METHODOLOGY}#62-filing-behaviour`}>methodology</Link> gives the method
+              and every limitation.
             </li>
           </ul>
         </article>
