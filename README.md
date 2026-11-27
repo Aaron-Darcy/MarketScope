@@ -205,6 +205,20 @@ with GitHub Actions as the source.
 Responses are cached under `data/cache`, so repeated runs during development do not
 re-request from the SEC.
 
+The whole refresh, from load to a compared export, is one command (decision 0055). It
+replaces `data/site/` only if the new export loses no table, no table loses more than 2
+percent of its rows, and the tier 1 share of bank-quarters falls by no more than two
+points:
+
+```
+python -m marketscope.refresh --summary refresh.md
+```
+
+`.github/workflows/refresh.yml` runs it every Monday and opens a pull request when the
+export changes. It needs two repository secrets, `MARKETSCOPE_SEC_USER_AGENT` and
+`MARKETSCOPE_FRED_API_KEY`, and the repository setting that allows GitHub Actions to
+create pull requests.
+
 Checks:
 
 ```

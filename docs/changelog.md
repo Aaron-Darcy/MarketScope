@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `.github/workflows/refresh.yml`: the refresh every Monday at 06:17 UTC and on demand.
+  An export that changes is opened as a pull request with the comparison as its
+  description; a refused one fails the run and uploads dbt's results.
 - `python -m marketscope.refresh`: load every source, `dbt build`, `dbt source freshness`,
   export to a staging directory, compare with the committed export, and replace it only if
   the comparison accepts it, writing the comparison as Markdown. A failure at any step
