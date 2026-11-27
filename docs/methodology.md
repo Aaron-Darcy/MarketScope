@@ -1485,6 +1485,18 @@ generates the documentation from the project files against an in-memory database
 publishes it at `/dbt/` on the site; it carries descriptions and lineage but not column
 types, which only a catalog of a built warehouse supplies.
 
-**Not yet built.** Specification 7.2 names row-count and tier-coverage change detection
-between runs. Nothing compares one build with the last; that belongs to the scheduled
-refresh of Milestone 6, which is the first thing that will run builds unattended.
+**Change detection and the refresh.** `python -m marketscope.refresh` loads every source,
+builds the warehouse, runs the freshness checks and exports the site's tables to a staging
+directory, stopping at the first step that fails (0055). The FFIEC items load from the
+committed extract when the archives are absent (0054). The new export is then compared with
+the committed one, which is the record of the last published run, and refused if a table
+disappears, a table loses more than 2 percent of its rows, or the tier 1 share of
+bank-quarters falls by more than two points. The data accumulates, so a loss more often
+means a load that half failed than a change in the filings; two percent is about one
+filer's quarters. Only an accepted export replaces the committed one.
+
+`.github/workflows/refresh.yml` runs it every Monday. An export that changes is opened as a
+pull request with the comparison as its description, so a change of published figure is
+still a reviewed commit (0044). A pull request opened by the workflow's own token does not
+trigger the CI and site workflows, so their checks run when it is merged rather than
+before it.
