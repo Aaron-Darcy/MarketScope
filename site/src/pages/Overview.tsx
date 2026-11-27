@@ -265,13 +265,13 @@ export function Overview() {
               Read it <Icon name="arrow" size={14} />
             </span>
           </Link>
-          <a href={METHODOLOGY} className="card explore-card">
+          <Link to={METHODOLOGY} className="card explore-card">
             <h3>Methodology</h3>
             <p>How every figure is produced, and what is not yet handled.</p>
             <span className="text-link">
-              On GitHub <Icon name="external" size={14} />
+              Read it <Icon name="arrow" size={14} />
             </span>
-          </a>
+          </Link>
         </div>
       </Section>
     </>
