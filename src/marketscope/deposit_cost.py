@@ -189,4 +189,8 @@ def regulatory_cost_frame(rows: Iterable[tuple[Any, ...]]) -> pd.DataFrame:
                     avg_method,
                 )
             )
-    return pd.DataFrame(resolved, columns=list(REGULATORY_COST_COLUMNS))
+    frame = pd.DataFrame(resolved, columns=list(REGULATORY_COST_COLUMNS))
+    # Three groups map to no member, so the column holds nulls, which pandas would hold as
+    # floats and the warehouse would type DOUBLE.
+    frame["cik"] = frame["cik"].astype("Int64")
+    return frame
