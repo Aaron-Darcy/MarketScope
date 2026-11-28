@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- The decision log at `/decisions`: `docs/decisions.md` entry by entry, newest first, with
+  each entry's date and status and a search across them. An entry without a date or a
+  status stops the build rather than being shown without one.
 - The methodology page at `/methodology`, the seventh page of specification 8. It renders
   `docs/methodology.md` itself with `marked` 18.4.0, pinned, with a section list beside
   it and every heading anchored as GitHub anchors it, so the links the other pages make to

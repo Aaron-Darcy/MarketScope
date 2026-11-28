@@ -52,3 +52,41 @@ export function renderDocument(markdown: string): RenderedDocument {
     .replaceAll('</table>', '</table></div>');
   return { html, headings };
 }
+
+export interface Decision {
+  readonly number: string;
+  readonly title: string;
+  readonly id: string;
+  readonly date: string;
+  readonly status: string;
+  readonly html: string;
+  /** The entry's text, lower-cased, for searching. */
+  readonly text: string;
+}
+
+const ENTRY = /^## (\d{4}) — (.+)$/;
+
+/** The decision record split into its numbered entries, each rendered on its own. */
+export function decisionEntries(markdown: string): Decision[] {
+  const entries: Decision[] = [];
+  const blocks = markdown.split(/^(?=## \d{4} — )/m).filter((block) => block.startsWith('## '));
+  for (const block of blocks) {
+    const [heading = '', ...rest] = block.split('\n');
+    const match = ENTRY.exec(heading.trim());
+    if (!match?.[1] || !match[2]) throw new Error(`not a decision heading: ${heading}`);
+    const body = rest.join('\n').replace(/\n---\s*$/, '');
+    const date = /\*\*Date\*\* (\S+)/.exec(body)?.[1];
+    const status = /\*\*Status\*\* (.+)/.exec(body)?.[1];
+    if (!date || !status) throw new Error(`decision ${match[1]} has no date or status`);
+    entries.push({
+      number: match[1],
+      title: match[2],
+      id: slug(heading.slice(3)),
+      date,
+      status,
+      html: renderDocument(body.replace(/\*\*(Date|Status)\*\* .+\n/g, '')).html,
+      text: `${match[1]} ${match[2]} ${body}`.toLowerCase(),
+    });
+  }
+  return entries;
+}

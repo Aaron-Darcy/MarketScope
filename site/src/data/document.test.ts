@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import { describe, expect, it } from 'vitest';
 
-import { renderDocument, slug } from './document';
+import { decisionEntries, renderDocument, slug } from './document';
 
 describe('slug', () => {
   it('derives the anchor GitHub gives a heading', () => {
@@ -41,5 +41,28 @@ describe('renderDocument', () => {
         '12-pipeline-health',
       ]),
     );
+  });
+});
+
+describe('decisionEntries', () => {
+  it('splits the record into its numbered entries in order', async () => {
+    const markdown = await readFile(
+      new URL('../../../docs/decisions.md', import.meta.url),
+      'utf-8',
+    );
+    const entries = decisionEntries(markdown);
+    expect(entries[0]?.number).toBe('0001');
+    expect(entries.map((e) => Number(e.number))).toEqual(entries.map((_, i) => i + 1));
+    const superseded = entries.find((e) => e.number === '0046');
+    expect(superseded?.status).toBe('Accepted. Supersedes 0045.');
+    expect(superseded?.id).toBe(
+      '0046--replace-evidence-with-a-react-site-that-reads-the-export-in-the-browser',
+    );
+    expect(superseded?.html).not.toContain('Status');
+  });
+
+  it('refuses an entry without its date and status', () => {
+    const record = ['## 0001 — A choice', '', 'No header.', ''].join('\n');
+    expect(() => decisionEntries(record)).toThrow('decision 0001 has no date or status');
   });
 });
