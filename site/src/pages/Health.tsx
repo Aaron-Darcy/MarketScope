@@ -121,7 +121,10 @@ export function Health() {
             The outcome of every dbt test at the last build behind this site. A test that stops the
             build fails on anything it finds; one that warns flags rows the analysis carries as open
             findings, in the{' '}
-            <a href={`${METHODOLOGY}#10-open-data-quality-findings`}>methodology’s section 10</a>.
+            <Link to={`${METHODOLOGY}#10-open-data-quality-findings`}>
+              methodology’s section 10
+            </Link>
+            .
           </p>
         }
       >

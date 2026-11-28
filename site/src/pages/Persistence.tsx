@@ -291,8 +291,8 @@ export function Persistence() {
           <p>
             Recomputed entirely on Call Report betas, and again on the Call Reports’ own average
             balances, the headline barely moves (
-            <a href={`${METHODOLOGY}#7-validation-completed-so-far`}>methodology 7.5 and 7.6</a>).
-            The persistence belongs to the banks, not to how their filings are tagged.
+            <Link to={`${METHODOLOGY}#7-validation-completed-so-far`}>methodology 7.5 and 7.6</Link>
+            ). The persistence belongs to the banks, not to how their filings are tagged.
           </p>
 
           <h2 id="limits">What it does not show</h2>
@@ -305,8 +305,8 @@ export function Persistence() {
             <li>
               Three headline betas rest on an interest-bearing base that cannot be reconciled at one
               endpoint, and State Street’s move is unexplained. The{' '}
-              <a href={METHODOLOGY}>methodology</a> lists every limitation, including those resolved
-              unsatisfactorily.
+              <Link to={METHODOLOGY}>methodology</Link> lists every limitation, including those
+              resolved unsatisfactorily.
             </li>
           </ul>
         </article>

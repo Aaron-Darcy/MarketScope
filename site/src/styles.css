@@ -1604,6 +1604,95 @@ a.card:hover {
   color: rgba(255, 255, 255, 0.55);
 }
 
+/* Rendered documents */
+
+.document h2,
+.document h3 {
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.document h2:first-child {
+  margin-top: 0;
+}
+
+.document h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 36px 0 12px;
+}
+
+.document > ul,
+.document > ol {
+  font-size: 17px;
+  color: var(--secondary);
+}
+
+.document li {
+  margin-bottom: 8px;
+}
+
+.document hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 48px 0;
+}
+
+.document code {
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+
+.document pre {
+  overflow-x: auto;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.document pre code {
+  padding: 0;
+  background: none;
+  overflow-wrap: normal;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 20px 0 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.document table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.document th,
+.document td {
+  padding: 9px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.document th {
+  color: var(--secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.document tr:last-child td {
+  border-bottom: 0;
+}
+
 /* Filing history */
 
 .table-toolbar {
