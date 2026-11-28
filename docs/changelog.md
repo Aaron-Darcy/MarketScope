@@ -144,6 +144,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- `int_regulatory_deposit_cost` and `int_regulatory_average_balances` typed the CIK as
+  DOUBLE, because First Republic, Signature and USAA have none and pandas holds a column
+  with gaps as floats. Both now carry it as a nullable integer, and `fct_bank_quarter`
+  joins on integers rather than by an implicit cast. No figure changes.
 - Specification 7.1 said macros covered tag-fallback resolution and cycle windows. Neither
   has been a macro since decision 0024 moved the panel into a Python model; the statement
   now says where each lives.

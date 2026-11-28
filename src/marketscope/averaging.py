@@ -165,7 +165,10 @@ def averaging_frame(quarters: Iterable[GroupQuarter]) -> pd.DataFrame:
                     closing / reported - 1 if closing is not None and reported else None,
                 )
             )
-    return pd.DataFrame(rows, columns=list(AVERAGING_COLUMNS))
+    frame = pd.DataFrame(rows, columns=list(AVERAGING_COLUMNS))
+    # A group that maps to no member has a null CIK; nullable integers keep it an integer.
+    frame["cik"] = frame["cik"].astype("Int64")
+    return frame
 
 
 def cost_on_reported_average(endpoint_cost: float, averaging_error: float) -> float:
