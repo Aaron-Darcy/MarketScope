@@ -227,9 +227,16 @@ def test_regulatory_cost_uses_the_metric_arithmetic() -> None:
 
 def test_a_group_without_a_registrant_is_kept() -> None:
     """First Republic has no CIK, and is the reason the regulatory figures are loaded at all."""
-    frame = regulatory_cost_frame([("BANK:59017", None, date(2022, 12, 31), 1, 1.0, 1.0, 0.01)])
+    frame = regulatory_cost_frame(
+        [
+            ("BANK:59017", None, date(2022, 12, 31), 1, 1.0, 1.0, 0.01),
+            ("HC:1", 19617, date(2022, 12, 31), 1, 1.0, 1.0, 0.01),
+        ]
+    )
 
-    assert frame["group_key"].tolist() == ["BANK:59017"]
+    assert frame["group_key"].tolist() == ["BANK:59017", "HC:1"]
+    assert str(frame["cik"].dtype) == "Int64"
+    assert frame["cik"].isna().tolist() == [True, False]
 
 
 def test_a_group_quarter_with_no_interest_bearing_base_produces_no_row() -> None:
