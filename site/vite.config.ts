@@ -7,6 +7,7 @@ import { defineConfig } from 'vitest/config';
 
 const siteRoot = fileURLToPath(new URL('.', import.meta.url));
 const exportDir = fileURLToPath(new URL('../data/site', import.meta.url));
+const docsDir = fileURLToPath(new URL('../docs', import.meta.url));
 const outDir = fileURLToPath(new URL('./build', import.meta.url));
 
 // GitHub Pages has no rewrite rules, so a deep link such as /MarketScope/banks/19617 is
@@ -32,7 +33,8 @@ export default defineConfig({
     // the export as committed rather than some of it folded into the script.
     assetsInlineLimit: (file) => (file.endsWith('.parquet') ? false : undefined),
   },
-  // The committed export sits outside the site directory (decision 0044).
-  server: { fs: { allow: [siteRoot, exportDir] } },
+  // The committed export and the methodology the site renders sit outside the site
+  // directory (decision 0044).
+  server: { fs: { allow: [siteRoot, exportDir, docsDir] } },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 });
