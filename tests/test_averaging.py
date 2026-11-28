@@ -160,6 +160,7 @@ def test_the_frame_measures_each_group_on_its_own_basis_and_none_where_neither_h
     assert second["basis"].isna().all()
     assert second["averaging_error"].isna().all()
     assert second["nontransaction_gap"].tolist() == pytest.approx([-0.2] * 3)
+    assert str(frame["cik"].dtype) == "Int64"
 
 
 def test_the_closing_balance_alone_is_measured_against_the_same_average() -> None:
