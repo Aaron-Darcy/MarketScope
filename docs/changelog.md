@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
   `docs/methodology.md` itself with `marked` 18.4.0, pinned, with a section list beside
   it and every heading anchored as GitHub anchors it, so the links the other pages make to
   a section land on it. Those links now stay on the site rather than leaving for GitHub.
+  The site workflow runs when the methodology changes.
 - `.github/workflows/refresh.yml`: the refresh every Monday at 06:17 UTC and on demand.
   An export that changes is opened as a pull request with the comparison as its
   description; a refused one fails the run and uploads dbt's results.
