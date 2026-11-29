@@ -9,7 +9,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 - Every decision the methodology and the decision log cite, as "(0044)", "decision 0049"
   or "decisions 0038 and 0039", links to its entry in the log, without touching figures,
   years or code. Links within the site from a rendered document are followed by the router
-  rather than reloading the page.
+  rather than reloading the page. The case studies' citations of decisions 0034, 0049 and
+  0050, the methodology's introduction and the footer link to the log on the site rather
+  than to the file on GitHub.
 - The decision log at `/decisions`: `docs/decisions.md` entry by entry, newest first, with
   each entry's date and status and a search across them. An entry without a date or a
   status stops the build rather than being shown without one.
