@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import { Link } from 'react-router';
+
 import methodology from '../../../docs/methodology.md?raw';
 import { REPOSITORY } from '../components/links';
 import { PageHeader, useDocumentTitle } from '../components/ui';
@@ -25,8 +27,7 @@ export function Methodology() {
             The repository’s methodology, as committed: each step from filing to figure, what it
             assumes, and where the result is known to be weak. The{' '}
             <a href={`${REPOSITORY}/blob/main/docs/specification.md`}>specification</a> says what is
-            measured and the{' '}
-            <a href={`${REPOSITORY}/blob/main/docs/decisions.md`}>decision record</a> why.
+            measured and the <Link to="/decisions">decision record</Link> why.
           </>
         }
       />
