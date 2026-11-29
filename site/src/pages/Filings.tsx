@@ -6,7 +6,7 @@ import { useChartTheme } from '../app/theme';
 import { filingDays, filingForest } from '../charts/filing';
 import { DataTable, type Column } from '../components/DataTable';
 import { Icon } from '../components/Icon';
-import { METHODOLOGY, REPOSITORY } from '../components/links';
+import { METHODOLOGY } from '../components/links';
 import { ChartCard, PageHeader, Stat, useDocumentTitle } from '../components/ui';
 import {
   quarterlyFilingPoints,
@@ -129,7 +129,7 @@ export function Filings() {
           <h2 id="plan">The plan, fixed before the result</h2>
           <p>
             Written down on 8 November 2026, before any outcome was computed (
-            <a href={`${REPOSITORY}/blob/main/docs/decisions.md`}>decision 0049</a>).
+            <Link to="/decisions#0049">decision 0049</Link>).
           </p>
           <div className="plan-grid">
             <div className="card plan-card">
@@ -174,7 +174,7 @@ export function Filings() {
             {primary.interval_high.toFixed(2)} and takes in 0.5: the result leans on which banks are
             in the sample. Both figures are reported because the plan named the permutation test as
             the judge, and calling it not shown after seeing the interval would change the rule
-            after the fact (<a href={`${REPOSITORY}/blob/main/docs/decisions.md`}>decision 0050</a>
+            after the fact (<Link to="/decisions#0050">decision 0050</Link>
             ).
           </p>
 

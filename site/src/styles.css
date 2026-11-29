@@ -54,14 +54,10 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-height) + 16px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
@@ -1691,6 +1687,53 @@ a.card:hover {
 
 .document tr:last-child td {
   border-bottom: 0;
+}
+
+/* Decision log */
+
+.decisions {
+  max-width: 900px;
+  padding-top: 40px;
+  padding-bottom: 80px;
+}
+
+.decision-search {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.decision-search input {
+  flex: 1;
+  padding: 10px 14px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.decision {
+  padding: 24px 28px;
+  margin-bottom: 16px;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.decision h2 {
+  font-size: 22px;
+  margin: 4px 0 6px;
+}
+
+.decision-number {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--blue);
+}
+
+.decision p {
+  color: var(--secondary);
 }
 
 /* Filing history */

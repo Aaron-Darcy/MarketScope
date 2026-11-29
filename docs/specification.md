@@ -480,6 +480,9 @@ Seven pages:
 6. **Data health** — pipeline status, test results, coverage, freshness.
 7. **Methodology** — harmonisation, approximations, exclusions, validation error rates.
 
+The decision record is published beside them as a searchable log, so a decision a page cites
+can be read where it is cited.
+
 Built as a static React application with Apache ECharts, which reads the committed export
 in the browser and computes its figures there, deployed at no running cost. It replaced the
 Evidence 40 pages, which read as a report rather than a site a reader could navigate,
@@ -560,6 +563,7 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-11-28 | Section 8 records the decision log published beside the seven pages. |
 | 2026-11-24 | Milestone 5 closed: the filing behaviour study, the data health page and the dbt documentation are built and published. Run-on-run change detection moves to the scheduled refresh. See decision 0053. |
 | 2026-11-23 | Section 7.1 no longer says macros resolve tag fallbacks and cycle windows: since decision 0024 the first is in the library and the second in two models. Freshness checks and the test-results macro are recorded as built. |
 | 2026-11-17 | `mart_edgar_coverage` added to 7.1: the two counts of the EDGAR coverage gap section 4 publishes on the data health page, read from the committed reference audit. |
