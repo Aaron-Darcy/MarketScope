@@ -1,32 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router';
+import { useMemo, useState } from 'react';
 
 import decisions from '../../../docs/decisions.md?raw';
 import { PageHeader, useDocumentTitle } from '../components/ui';
-import { decisionEntries } from '../data/document';
+import { decisionHref, useDocumentLinks } from '../components/documentLinks';
+import { decisionEntries, linkDecisions } from '../data/document';
 import { longDate } from '../data/format';
 
 /** `docs/decisions.md`, entry by entry, searchable, newest first. */
 export function Decisions() {
   useDocumentTitle('Decision log');
-  const { hash } = useLocation();
   const entries = useMemo(() => decisionEntries(decisions).reverse(), []);
   const [query, setQuery] = useState('');
+  const onClick = useDocumentLinks();
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = entries.filter((entry) => words.every((word) => entry.text.includes(word)));
-
-  // As on the methodology page: scroll to a linked entry once scroll restoration has run.
-  useEffect(() => {
-    if (!hash) return;
-    const frame = requestAnimationFrame(() => {
-      document
-        .getElementById(decodeURIComponent(hash.slice(1)))
-        ?.scrollIntoView({ behavior: 'instant' });
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [hash]);
 
   return (
     <>
@@ -51,15 +38,20 @@ export function Decisions() {
           </span>
         </div>
         {shown.map((entry) => (
-          <article key={entry.number} id={entry.id} className="card decision document">
+          <article
+            key={entry.number}
+            id={entry.number}
+            className="card decision document"
+            onClick={onClick}
+          >
             <header>
               <span className="decision-number">{entry.number}</span>
-              <h2>{entry.title}</h2>
+              <h2 id={entry.id}>{entry.title}</h2>
               <div className="muted">
                 {longDate(entry.date)} · {entry.status}
               </div>
             </header>
-            <div dangerouslySetInnerHTML={{ __html: entry.html }} />
+            <div dangerouslySetInnerHTML={{ __html: linkDecisions(entry.html, decisionHref) }} />
           </article>
         ))}
       </div>
