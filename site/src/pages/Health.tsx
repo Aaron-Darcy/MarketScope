@@ -6,7 +6,8 @@ import { useChartTheme } from '../app/theme';
 import { coverageByYearChart } from '../charts/health';
 import { DataTable, type Column } from '../components/DataTable';
 import { METHODOLOGY } from '../components/links';
-import { ChartCard, PageHeader, Section, Stat, useDocumentTitle } from '../components/ui';
+import { ChartCard } from '../components/ChartCard';
+import { PageHeader, Section, Stat, useDocumentTitle } from '../components/ui';
 import { count, dollars, longDate, percent } from '../data/format';
 import {
   coverageByYear,

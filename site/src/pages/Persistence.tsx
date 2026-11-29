@@ -13,7 +13,8 @@ import {
 } from '../charts/persistence';
 import { Icon } from '../components/Icon';
 import { METHODOLOGY } from '../components/links';
-import { ChartCard, PageHeader, Stat, useDocumentTitle } from '../components/ui';
+import { ChartCard } from '../components/ChartCard';
+import { PageHeader, Stat, useDocumentTitle } from '../components/ui';
 import {
   basisPoints,
   count,

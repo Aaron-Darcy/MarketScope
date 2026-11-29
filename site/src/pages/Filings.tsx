@@ -7,7 +7,8 @@ import { filingDays, filingForest } from '../charts/filing';
 import { DataTable, type Column } from '../components/DataTable';
 import { Icon } from '../components/Icon';
 import { METHODOLOGY } from '../components/links';
-import { ChartCard, PageHeader, Stat, useDocumentTitle } from '../components/ui';
+import { ChartCard } from '../components/ChartCard';
+import { PageHeader, Stat, useDocumentTitle } from '../components/ui';
 import {
   quarterlyFilingPoints,
   signalsOfKind,

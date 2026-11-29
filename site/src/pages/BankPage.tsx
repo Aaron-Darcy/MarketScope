@@ -7,7 +7,8 @@ import { costAgainstPolicy, depositsArea, peerStrip, tierStrip } from '../charts
 import { FilingHistory } from '../components/FilingHistory';
 import { Icon } from '../components/Icon';
 import { filingUrl } from '../components/links';
-import { ChartCard, Meter, Section, Stat, StatusPill, useDocumentTitle } from '../components/ui';
+import { ChartCard } from '../components/ChartCard';
+import { Meter, Section, Stat, StatusPill, useDocumentTitle } from '../components/ui';
 import { basisPoints, fixed, longDate, percent, quarterLabel } from '../data/format';
 import {
   eventLabel,
