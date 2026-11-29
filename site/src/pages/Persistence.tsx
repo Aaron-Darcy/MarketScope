@@ -12,7 +12,7 @@ import {
   type SurvivorPoint,
 } from '../charts/persistence';
 import { Icon } from '../components/Icon';
-import { METHODOLOGY, REPOSITORY } from '../components/links';
+import { METHODOLOGY } from '../components/links';
 import { ChartCard, PageHeader, Stat, useDocumentTitle } from '../components/ui';
 import {
   basisPoints,
@@ -141,7 +141,7 @@ export function Persistence() {
           <h2 id="plan">The plan, fixed before the result</h2>
           <p>
             Written down on 10 October 2026, before any cross-cycle figure was computed (
-            <a href={`${REPOSITORY}/blob/main/docs/decisions.md`}>decision 0034</a>).
+            <Link to="/decisions#0034">decision 0034</Link>).
           </p>
           <div className="plan-grid">
             <div className="card plan-card">

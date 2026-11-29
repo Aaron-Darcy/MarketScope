@@ -111,7 +111,7 @@ function Footer() {
         <div>
           <h4>Method</h4>
           <a href={`${REPOSITORY}/blob/main/docs/specification.md`}>Specification</a>
-          <a href={`${REPOSITORY}/blob/main/docs/decisions.md`}>Decision log</a>
+          <Link to="/decisions">Decision log</Link>
           <a href={WAREHOUSE_DOCS}>Warehouse models</a>
           <a href={REPOSITORY}>Source code</a>
         </div>

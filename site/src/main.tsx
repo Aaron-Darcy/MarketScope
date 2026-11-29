@@ -7,6 +7,7 @@ import { Layout } from './components/Layout';
 import { BankPage } from './pages/BankPage';
 import { Banks } from './pages/Banks';
 import { Comparison } from './pages/Comparison';
+import { Decisions } from './pages/Decisions';
 import { Filings } from './pages/Filings';
 import { Health } from './pages/Health';
 import { Methodology } from './pages/Methodology';
@@ -28,6 +29,7 @@ const router = createBrowserRouter(
         { path: 'filings', element: <Filings /> },
         { path: 'health', element: <Health /> },
         { path: 'methodology', element: <Methodology /> },
+        { path: 'decisions', element: <Decisions /> },
         { path: '*', element: <NotFound /> },
       ],
     },
