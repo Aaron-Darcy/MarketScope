@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import { describe, expect, it } from 'vitest';
 
-import { decisionEntries, renderDocument, slug } from './document';
+import { decisionEntries, linkDecisions, renderDocument, slug } from './document';
 
 describe('slug', () => {
   it('derives the anchor GitHub gives a heading', () => {
@@ -64,5 +64,22 @@ describe('decisionEntries', () => {
   it('refuses an entry without its date and status', () => {
     const record = ['## 0001 — A choice', '', 'No header.', ''].join('\n');
     expect(() => decisionEntries(record)).toThrow('decision 0001 has no date or status');
+  });
+});
+
+describe('linkDecisions', () => {
+  const href = (n: string) => `/decisions#${n}`;
+
+  it('links a decision however it is cited', () => {
+    expect(
+      linkDecisions('<p>as before (0044), decision 0049 and decisions 0038 and 0039.</p>', href),
+    ).toBe(
+      '<p>as before (<a href="/decisions#0044">0044</a>), decision <a href="/decisions#0049">0049</a> and decisions <a href="/decisions#0038">0038</a> and <a href="/decisions#0039">0039</a>.</p>',
+    );
+  });
+
+  it('leaves figures, years, code and existing links alone', () => {
+    const html = '<p>a cost of 0.0016 in 2015, <code>(0044)</code> and <a href="x">(0044)</a></p>';
+    expect(linkDecisions(html, href)).toBe(html);
   });
 });

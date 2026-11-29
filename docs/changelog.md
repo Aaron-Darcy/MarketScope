@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- Every decision the methodology and the decision log cite, as "(0044)", "decision 0049"
+  or "decisions 0038 and 0039", links to its entry in the log, without touching figures,
+  years or code. Links within the site from a rendered document are followed by the router
+  rather than reloading the page.
 - The decision log at `/decisions`: `docs/decisions.md` entry by entry, newest first, with
   each entry's date and status and a search across them. An entry without a date or a
   status stops the build rather than being shown without one.
@@ -147,6 +151,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- A link to a section of the methodology or an entry of the decision log from another
+  page arrived at the top. Smooth scrolling, set for the whole site, turned the router's
+  jump to the section into an animation across fifteen thousand pixels that the page's own
+  scroll then fought. The site no longer scrolls smoothly, and the router's jump is enough.
 - `int_regulatory_deposit_cost` and `int_regulatory_average_balances` typed the CIK as
   DOUBLE, because First Republic, Signature and USAA have none and pandas holds a column
   with gaps as floats. Both now carry it as a nullable integer, and `fct_bank_quarter`

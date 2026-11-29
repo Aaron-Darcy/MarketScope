@@ -6,6 +6,32 @@ export interface Heading {
   readonly id: string;
 }
 
+// A decision cited as "(0044)", "decision 0044", "decisions 0038 and 0039" or "0034, 0042".
+// Four digits beginning 00 after one of those, so a year or a figure such as 0.0016 is not
+// taken for a decision.
+const CITATION = /(?<=\(|decisions? |, | and )(00\d\d)(?=[),.;: ]|$)/g;
+
+/**
+ * Link every decision cited in the text of rendered HTML, leaving code, existing links and
+ * the markup itself alone.
+ */
+export function linkDecisions(html: string, href: (number: string) => string): string {
+  let shielded = 0;
+  return html
+    .split(/(<[^>]+>)/)
+    .map((part) => {
+      if (part.startsWith('<')) {
+        if (/^<(code|pre|a)[\s>]/.test(part)) shielded += 1;
+        else if (/^<\/(code|pre|a)>/.test(part)) shielded -= 1;
+        return part;
+      }
+      return shielded > 0
+        ? part
+        : part.replace(CITATION, (number) => `<a href="${href(number)}">${number}</a>`);
+    })
+    .join('');
+}
+
 export interface RenderedDocument {
   readonly html: string;
   readonly headings: readonly Heading[];
