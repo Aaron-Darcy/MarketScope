@@ -6,7 +6,8 @@ import { useChartTheme } from '../app/theme';
 import { crossCycleScatter, forestPlot, ratePath } from '../charts/persistence';
 import { Icon } from '../components/Icon';
 import { METHODOLOGY } from '../components/links';
-import { ChartCard, CountUp, Section, Stat, useDocumentTitle } from '../components/ui';
+import { ChartCard } from '../components/ChartCard';
+import { CountUp, Section, Stat, useDocumentTitle } from '../components/ui';
 import { basisPoints, count, percent, pValue, quarterLabel, signed } from '../data/format';
 import {
   coverageSummary,

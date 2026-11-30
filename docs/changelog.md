@@ -38,6 +38,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Changed
 
+- Each page of the site is its own script, loaded when first opened. ECharts, which is
+  half the code, loads only with a page that draws a chart, so the methodology and the
+  decision log open on about 180 kilobytes compressed rather than 475. `ChartCard` moves
+  out of the shared UI module, which every page imports.
+
 - Methodology section 12 describes the refresh and its change detection, which it listed as
   not yet built.
 - Milestone 5 is closed (decision 0053). The README states the filing behaviour result
@@ -153,6 +158,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- The overview's headline correlation could read −0.00 for the first frame of its
+  count-up. A frame's timestamp can precede the moment the count starts, and the easing
+  ran a negative elapsed time below zero. Elapsed time is held at zero until it starts.
 - A link to a section of the methodology or an entry of the decision log from another
   page arrived at the top. Smooth scrolling, set for the whole site, turned the router's
   jump to the section into an animation across fifteen thousand pixels that the page's own

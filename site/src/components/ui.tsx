@@ -1,8 +1,5 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useState, type ReactNode } from 'react';
 
-import { Chart, type ChartClick } from '../charts/Chart';
-import type { Built } from '../charts/shared';
 import type { Status } from '../data/model';
 
 export function useDocumentTitle(title: string) {
@@ -70,45 +67,6 @@ export function Section({ id, eyebrow, title, intro, children, tint = false }: S
   );
 }
 
-interface ChartCardProps {
-  readonly title?: string;
-  readonly subtitle?: ReactNode;
-  readonly built: Built;
-  readonly height: number;
-  readonly label: string;
-  readonly footer?: ReactNode;
-}
-
-/** A chart in a card; a click on a mark that stands for a bank opens that bank's page. */
-export function ChartCard({ title, subtitle, built, height, label, footer }: ChartCardProps) {
-  const navigate = useNavigate();
-  const { bankAt } = built;
-  const onClick = useCallback(
-    ({ seriesIndex, dataIndex }: ChartClick) => {
-      const bank = bankAt?.(seriesIndex, dataIndex);
-      if (bank) void navigate(`/banks/${String(bank.cik)}`);
-    },
-    [bankAt, navigate],
-  );
-  return (
-    <figure className="card chart-card">
-      {(title ?? subtitle) && (
-        <figcaption className="card-head">
-          {title && <h3>{title}</h3>}
-          {subtitle && <p>{subtitle}</p>}
-        </figcaption>
-      )}
-      <Chart
-        option={built.option}
-        height={height}
-        label={label}
-        onClick={bankAt ? onClick : undefined}
-      />
-      {footer && <div className="card-foot">{footer}</div>}
-    </figure>
-  );
-}
-
 const STATUS_TEXT: Readonly<Record<Status, string>> = {
   filing: 'Filing',
   merged: 'Merged',
@@ -168,6 +126,16 @@ function prefersReducedMotion(): boolean {
   return matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/**
+ * How far a count-up has reached after some milliseconds, easing out. A frame's timestamp is
+ * when the frame began, which can precede the moment the count started, so elapsed time
+ * below zero is held at the start rather than run backwards past zero.
+ */
+export function countUpValue(value: number, elapsed: number, duration: number): number {
+  const t = Math.min(1, Math.max(0, elapsed / duration));
+  return value * (1 - (1 - t) ** 3);
+}
+
 /** A figure that counts up to its value once, unless the reader has asked for less motion. */
 export function CountUp({
   value,
@@ -184,9 +152,8 @@ export function CountUp({
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      setShown(value * (1 - (1 - t) ** 3));
-      if (t < 1) frame = requestAnimationFrame(tick);
+      setShown(countUpValue(value, now - start, duration));
+      if (now - start < duration) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => {
