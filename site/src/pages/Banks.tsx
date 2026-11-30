@@ -7,8 +7,8 @@ import { coverageBars } from '../charts/bank';
 import { DataTable, type Column } from '../components/DataTable';
 import { Icon } from '../components/Icon';
 import { sparkPath } from '../components/sparkline';
+import { ChartCard } from '../components/ChartCard';
 import {
-  ChartCard,
   Meter,
   PageHeader,
   Section,

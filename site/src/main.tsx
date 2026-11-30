@@ -1,20 +1,28 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 
 import { ThemeProvider } from './app/theme';
 import { Layout } from './components/Layout';
-import { BankPage } from './pages/BankPage';
-import { Banks } from './pages/Banks';
-import { Comparison } from './pages/Comparison';
-import { Decisions } from './pages/Decisions';
-import { Filings } from './pages/Filings';
-import { Health } from './pages/Health';
-import { Methodology } from './pages/Methodology';
-import { NotFound } from './pages/NotFound';
-import { Overview } from './pages/Overview';
-import { Persistence } from './pages/Persistence';
 import './styles.css';
+
+// Each page is its own chunk, loaded when first opened, inside the layout's Suspense
+// boundary: the methodology and the decision log need neither ECharts nor the export, and
+// the chart pages need neither document.
+const BankPage = lazy(async () => ({ default: (await import('./pages/BankPage')).BankPage }));
+const Banks = lazy(async () => ({ default: (await import('./pages/Banks')).Banks }));
+const Comparison = lazy(async () => ({ default: (await import('./pages/Comparison')).Comparison }));
+const Decisions = lazy(async () => ({ default: (await import('./pages/Decisions')).Decisions }));
+const Filings = lazy(async () => ({ default: (await import('./pages/Filings')).Filings }));
+const Health = lazy(async () => ({ default: (await import('./pages/Health')).Health }));
+const Methodology = lazy(async () => ({
+  default: (await import('./pages/Methodology')).Methodology,
+}));
+const NotFound = lazy(async () => ({ default: (await import('./pages/NotFound')).NotFound }));
+const Overview = lazy(async () => ({ default: (await import('./pages/Overview')).Overview }));
+const Persistence = lazy(async () => ({
+  default: (await import('./pages/Persistence')).Persistence,
+}));
 
 const router = createBrowserRouter(
   [
