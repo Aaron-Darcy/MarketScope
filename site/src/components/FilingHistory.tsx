@@ -8,7 +8,8 @@ import type { Bank } from '../data/model';
 import { DataTable, type Column } from './DataTable';
 import { Icon } from './Icon';
 import { filingUrl } from './links';
-import { ChartCard, Segmented, Stat } from './ui';
+import { ChartCard } from './ChartCard';
+import { Segmented, Stat } from './ui';
 
 const SIGNAL_NAMES: Readonly<Record<string, string>> = {
   T: 'deadline',

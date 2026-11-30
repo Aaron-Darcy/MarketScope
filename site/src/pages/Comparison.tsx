@@ -11,14 +11,8 @@ import {
 } from '../charts/comparison';
 import { DataTable, type Column } from '../components/DataTable';
 import { Icon } from '../components/Icon';
-import {
-  ChartCard,
-  PageHeader,
-  Section,
-  Segmented,
-  Stat,
-  useDocumentTitle,
-} from '../components/ui';
+import { ChartCard } from '../components/ChartCard';
+import { PageHeader, Section, Segmented, Stat, useDocumentTitle } from '../components/ui';
 import { fixed, longDate, pValue, signed } from '../data/format';
 import {
   headlineSample,
