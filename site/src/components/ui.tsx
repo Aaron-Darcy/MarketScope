@@ -126,6 +126,16 @@ function prefersReducedMotion(): boolean {
   return matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/**
+ * How far a count-up has reached after some milliseconds, easing out. A frame's timestamp is
+ * when the frame began, which can precede the moment the count started, so elapsed time
+ * below zero is held at the start rather than run backwards past zero.
+ */
+export function countUpValue(value: number, elapsed: number, duration: number): number {
+  const t = Math.min(1, Math.max(0, elapsed / duration));
+  return value * (1 - (1 - t) ** 3);
+}
+
 /** A figure that counts up to its value once, unless the reader has asked for less motion. */
 export function CountUp({
   value,
@@ -142,9 +152,8 @@ export function CountUp({
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      setShown(value * (1 - (1 - t) ** 3));
-      if (t < 1) frame = requestAnimationFrame(tick);
+      setShown(countUpValue(value, now - start, duration));
+      if (now - start < duration) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => {
