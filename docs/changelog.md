@@ -38,6 +38,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Changed
 
+- The README's repository layout lists the analysis and data folders added since Milestone
+  3, and its documentation list links the site's methodology, decision log and warehouse
+  documentation.
 - Each page of the site is its own script, loaded when first opened. ECharts, which is
   half the code, loads only with a page that draws a chart, so the methodology and the
   decision log open on about 180 kilobytes compressed rather than 475. `ChartCard` moves
