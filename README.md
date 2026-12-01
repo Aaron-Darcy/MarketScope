@@ -126,14 +126,18 @@ No paid or redistribution-restricted market data is used.
 ## Repository layout
 
 ```
-src/marketscope/       ingestion clients, universe construction, DuckDB load
+src/marketscope/       ingestion clients, the metric, the analyses' rules, export, refresh
 analysis/feasibility/  Milestone 0 profiling and validation
 analysis/universe/     universe construction and EDGAR coverage audit
+analysis/milestone2/   panel, tiers, revisions and entity events
+analysis/milestone3/   persistence result and regulatory validation
+analysis/milestone5/   filing behaviour result
 data/seeds/            the committed universe
+data/ffiec/            the Call Report items the warehouse reads, extracted from the archives
 data/site/             the tables the site reads, exported from the warehouse
-transform/dbt/         warehouse models
-site/                  static React site (from Milestone 4)
-docs/                  specification, methodology, decision record
+transform/dbt/         warehouse models, tests and documentation
+site/                  static React site
+docs/                  specification, methodology, decision record, changelog
 tests/
 ```
 
@@ -233,7 +237,11 @@ pytest
 
 - [docs/specification.md](docs/specification.md) — scope, metric definition, milestones,
   gate criteria
-- [docs/decisions.md](docs/decisions.md) — decision record
-- [docs/changelog.md](docs/changelog.md) — change history
+- [docs/decisions.md](docs/decisions.md) — decision record, also published on the site
+  as a searchable [decision log](https://aaron-darcy.github.io/MarketScope/decisions)
 - [docs/methodology.md](docs/methodology.md) — how each figure is produced, the data
-  problems behind it, and what is not yet handled
+  problems behind it, and what is not yet handled, also the site's
+  [methodology page](https://aaron-darcy.github.io/MarketScope/methodology)
+- [docs/changelog.md](docs/changelog.md) — change history
+- The [warehouse documentation](https://aaron-darcy.github.io/MarketScope/dbt/) generated
+  by dbt, with every model and column described
