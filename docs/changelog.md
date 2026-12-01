@@ -158,6 +158,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- Methodology section 1.1 said a reproduction needs the FFIEC archives; since decision 0054
+  it needs them only to change the quarters covered. Section 9, titled "Validation not yet
+  done", described the validation as built and is retitled for what it leaves open.
 - The overview's headline correlation could read −0.00 for the first frame of its
   count-up. A frame's timestamp can precede the moment the count starts, and the easing
   ran a negative elapsed time below zero. Elapsed time is held at zero until it starts.
