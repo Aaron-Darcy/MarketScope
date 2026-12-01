@@ -81,12 +81,17 @@ All of these are public and free to redistribute. Nothing licensed is used (spec
   deposits and interest-bearing deposits in foreign offices, beside the quarter-end balances
   of nontransaction accounts (RC-E) and interest-bearing deposits by office (RC). One row per
   reported item, in thousands; a blank item produces no row. The archives cannot be fetched
-  by the pipeline (0038) and are read from `data/raw/ffiec/`, which is not committed: a
-  reproduction needs the "Call Reports -- Single Period", "All Schedules" tab-delimited
-  archive for each of 2015Q3 to 2019Q3 and 2021Q4 to 2024Q4, saved under the name the FFIEC
-  gives it. An archive that is not laid out as expected fails the load rather than loading
-  in part. The current load holds 961,360 items for 6,412 filers across those 30 quarters,
-  and every institution-quarter BankFind holds for them has a match.
+  by the pipeline (0038) and are read from `data/raw/ffiec/`, which is not committed: the
+  "Call Reports -- Single Period", "All Schedules" tab-delimited archive for each of 2015Q3
+  to 2019Q3 and 2021Q4 to 2024Q4, saved under the name the FFIEC gives it. An archive that
+  is not laid out as expected fails the load rather than loading in part. Read from the
+  archives, the load holds 961,360 items for 6,412 filers across those 30 quarters, and
+  every institution-quarter BankFind holds for them has a match. Whenever it reads the
+  archives the pipeline also writes the items of the 111 institutions BankFind returns for
+  the regulatory groups to `data/ffiec/call_items.parquet`, 19,936 rows, which is
+  committed; without the archives it loads that file instead, and every table the
+  warehouse builds from it matches a build from the archives (0054). A reproduction
+  therefore needs the archives only to change the quarters covered.
   `--skip-sec`, `--skip-fred`, `--skip-fdic` and `--skip-ffiec` load the other sources
   without one.
 
@@ -1259,7 +1264,7 @@ a scheduled refresh shows it happening (0028).
 
 ---
 
-## 9. Validation not yet done
+## 9. Regulatory validation, and what it leaves open
 
 The specification's accuracy claim rests on a comparison with FFIEC Call Report and FDIC
 data (specification 5).
@@ -1283,7 +1288,7 @@ basis its averages reconcile to (0039). The result is in section 7.6.
 basis points at the median traced to its cause, and **how much of the dispersion across
 banks is reporting difference**, in section 7.5.
 
-Still unknown: the averaging error at the 11 groups whose Call Report averages reconcile on
+**Still open:** the averaging error at the 11 groups whose Call Report averages reconcile on
 neither basis, and between the cycles, where no archive is held.
 
 FDIC data is per insured bank and SEC data is per holding company. The CERTs of each group
