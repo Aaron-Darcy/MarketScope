@@ -59,16 +59,24 @@ def refresh(
     dbt_dir: Path = DBT_DIR,
     tables: dict[str, tuple[str, ...]] = site_data.SITE_TABLES,
     queries: dict[str, str] = site_data.SITE_QUERIES,
+    skip_load: bool = False,
+    skip_freshness: bool = False,
 ) -> tuple[Outcome, str]:
-    """Run every step in order and return the first failure, or success, with a summary."""
-    loaded = loader(database)
-    if not loaded.ok:
-        return loaded, ""
+    """Run every step in order and return the first failure, or success, with a summary.
 
-    for stage, arguments in (
-        ("build", ["dbt", "build", "--profiles-dir", "."]),
-        ("freshness", ["dbt", "source", "freshness", "--profiles-dir", "."]),
-    ):
+    Skipping the load or the freshness check is for a rebuild on a workstation after a change
+    to the models, where the warehouse already holds a load and that load may be weeks old.
+    The scheduled refresh skips neither.
+    """
+    if not skip_load:
+        loaded = loader(database)
+        if not loaded.ok:
+            return loaded, ""
+
+    steps = [("build", ["dbt", "build", "--profiles-dir", "."])]
+    if not skip_freshness:
+        steps.append(("freshness", ["dbt", "source", "freshness", "--profiles-dir", "."]))
+    for stage, arguments in steps:
         if command(arguments, dbt_dir) != 0:
             return Outcome(False, stage, f"{' '.join(arguments)} failed"), ""
 
@@ -90,10 +98,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, default=DATABASE_PATH)
     parser.add_argument("--summary", type=Path, help="write the comparison here as Markdown")
+    parser.add_argument(
+        "--skip-load", action="store_true", help="rebuild from the warehouse as it stands"
+    )
+    parser.add_argument(
+        "--skip-freshness", action="store_true", help="do not hold the sources to freshness"
+    )
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    outcome, text = refresh(args.database)
+    outcome, text = refresh(
+        args.database, skip_load=args.skip_load, skip_freshness=args.skip_freshness
+    )
     if args.summary is not None and text:
         args.summary.write_text(text, encoding="utf-8")
     if text:
