@@ -38,6 +38,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Changed
 
+- Specification section 7's architecture diagram shows the pipeline as built: BankFind
+  and the FFIEC extract as sources, the compared export, and the site and dbt
+  documentation it feeds.
 - The README's repository layout lists the analysis and data folders added since Milestone
   3, and its documentation list links the site's methodology, decision log and warehouse
   documentation.
