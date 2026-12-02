@@ -218,6 +218,9 @@ points:
 python -m marketscope.refresh --summary refresh.md
 ```
 
+After a change to the models, `--skip-load` rebuilds and compares from the warehouse as it
+stands, and `--skip-freshness` lets an old load through. The scheduled run uses neither.
+
 `.github/workflows/refresh.yml` runs it every Monday and opens a pull request when the
 export changes. It needs two repository secrets, `MARKETSCOPE_SEC_USER_AGENT` and
 `MARKETSCOPE_FRED_API_KEY`, and the repository setting that allows GitHub Actions to

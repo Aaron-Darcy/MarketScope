@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Added
 
+- `--skip-load` and `--skip-freshness` on the refresh, to rebuild and compare on a
+  workstation after a change to the models without reloading every source.
 - Every decision the methodology and the decision log cite, as "(0044)", "decision 0049"
   or "decisions 0038 and 0039", links to its entry in the log, without touching figures,
   years or code. Links within the site from a rendered document are followed by the router
