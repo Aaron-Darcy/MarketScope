@@ -364,25 +364,31 @@ signals some will clear 0.05 by chance.
 ## 7. Architecture
 
 ```
-SEC EDGAR (company facts, submissions)     FRED (FEDFUNDS, DGS2, DGS10)
-                         │                          │
-                         └────────────┬─────────────┘
-                                      │
-                          Python ingestion
-                    rate limiting, caching, retry,
-                         schema validation
-                                      │
-                              DuckDB (local)
-                                      │
-                                    dbt
-                    staging → intermediate → marts
-                                      │
-                    ┌─────────────────┴─────────────────┐
-               static site                   FFIEC/FDIC validation
+SEC EDGAR             FRED              FDIC BankFind        FFIEC bulk archives
+facts, submissions    FEDFUNDS, DGS*    Call Report figures  by hand, or the committed
+       │                  │                  │               extract (decision 0054)
+       └──────────────────┴────────┬─────────┴───────────────────────┘
+                                   │
+                         Python ingestion
+                rate limiting, caching, retry, schema checks
+                                   │
+                            DuckDB (local)
+                                   │
+                                 dbt
+          staging → intermediate → marts, the metric through the
+          marketscope library, tests recorded in the warehouse
+                                   │
+                    export of the site's tables to Parquet,
+                    compared with the last one, committed
+                                   │
+              ┌────────────────────┴────────────────────┐
+        static React site                       dbt documentation
+        GitHub Pages                            published beside it
 ```
 
 Orchestration is GitHub Actions on a weekly schedule. Filings are quarterly, so weekly
-refresh is sufficient and no additional scheduler is warranted at this scale.
+refresh is sufficient and no additional scheduler is warranted at this scale. The refresh
+proposes a changed export as a pull request rather than publishing it (decision 0055).
 
 ### 7.1 Model layout
 
@@ -563,6 +569,7 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-12-02 | Section 7's diagram drawn as built: four sources with the FFIEC extract, the library behind the metric, the compared and committed export, and the site and documentation it feeds. The refresh proposes changes as a pull request (decision 0055). |
 | 2026-11-28 | Section 8 records the decision log published beside the seven pages. |
 | 2026-11-24 | Milestone 5 closed: the filing behaviour study, the data health page and the dbt documentation are built and published. Run-on-run change detection moves to the scheduled refresh. See decision 0053. |
 | 2026-11-23 | Section 7.1 no longer says macros resolve tag fallbacks and cycle windows: since decision 0024 the first is in the library and the second in two models. Freshness checks and the test-results macro are recorded as built. |
