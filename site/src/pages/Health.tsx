@@ -182,8 +182,9 @@ export function Health() {
           <p>
             Each source is dated by its newest data, as its dbt freshness check is. The age shown is
             at the load, not today: the site is built from an export committed after the build. The
-            FFIEC archives are a fixed set of quarters downloaded by hand to measure one error, and
-            are not refreshed.
+            FFIEC Call Report items cover a fixed set of quarters, downloaded by hand to measure one
+            error. A run without the archives loads the committed extract of the rows the warehouse
+            reads, so their row count depends on which was loaded.
           </p>
         }
       >

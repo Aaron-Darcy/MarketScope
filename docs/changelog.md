@@ -619,6 +619,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- The data health page called the FFIEC source the bulk archives, which an unattended
+  refresh never reads: it loads the committed extract (decision 0054). The source is named
+  for what it holds, and the page says its row count depends on which was loaded.
 - Methodology section 1.1 said a reproduction needs the FFIEC archives; since decision 0054
   it needs them only to change the quarters covered. Section 9, titled "Validation not yet
   done", described the validation as built and is retitled for what it leaves open.
