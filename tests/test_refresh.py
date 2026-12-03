@@ -128,3 +128,32 @@ def test_a_failed_load_stops_before_the_build(published: Path, tmp_path: Path) -
 
     assert (outcome.ok, outcome.detail) == (False, "SEC: timeout")
     assert ran == []
+
+
+def test_a_local_rebuild_can_skip_the_load_and_the_freshness_check(
+    published: Path, tmp_path: Path
+) -> None:
+    database = tmp_path / "now.duckdb"
+    build(database, 100, ["1"] * 95 + ["2"] * 10)
+    ran: list[str] = []
+
+    def records(arguments: Sequence[str], directory: Path) -> int:
+        ran.append(arguments[1])
+        return 0
+
+    def must_not_load(database: Path) -> Outcome:
+        raise AssertionError("the load was skipped")
+
+    outcome, _ = refresh(
+        database,
+        published,
+        loader=must_not_load,
+        command=records,
+        tables=TABLES,
+        queries={},
+        skip_load=True,
+        skip_freshness=True,
+    )
+
+    assert outcome.ok
+    assert ran == ["build"]
