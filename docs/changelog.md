@@ -37,27 +37,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
   institutions, committed so a run without the hand-downloaded archives can rebuild the
   averaging error (decision 0054). The pipeline writes it whenever it reads the archives
   and loads it when they are absent.
-
-### Changed
-
-- Specification section 7's architecture diagram shows the pipeline as built: BankFind
-  and the FFIEC extract as sources, the compared export, and the site and dbt
-  documentation it feeds.
-- The README's repository layout lists the analysis and data folders added since Milestone
-  3, and its documentation list links the site's methodology, decision log and warehouse
-  documentation.
-- Each page of the site is its own script, loaded when first opened. ECharts, which is
-  half the code, loads only with a page that draws a chart, so the methodology and the
-  decision log open on about 180 kilobytes compressed rather than 475. `ChartCard` moves
-  out of the shared UI module, which every page imports.
-
-- Methodology section 12 describes the refresh and its change detection, which it listed as
-  not yet built.
-- Milestone 5 is closed (decision 0053). The README states the filing behaviour result
-  beside the headline and records Milestone 6 as in progress.
-
-### Added
-
 - Methodology section 12, pipeline health: how the test results, coverage, freshness, EDGAR
   gap and documentation on the data health page are produced, and what is not built.
 - The generated dbt documentation is published with the site at `/dbt/` and linked from
@@ -97,15 +76,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
   cover a fixed set of quarters and are not checked.
 - `dbt_test_results`, written by a run hook at the end of every dbt invocation: the latest
   outcome of every data test, for the data health page (decision 0052).
-
-### Removed
-
-- `int_bank_universe` from the specification's model layout. It was never built: the
-  universe arrives as a committed seed and `dim_bank` is the member dimension (decision
-  0051).
-
-### Added
-
 - `dim_date`: one row per calendar quarter from 2008Q2 to 2026Q2, with the study cycle each
   falls in and the policy rate, for coverage by year and cycle on the data health page.
 - Each bank page carries its filing history, as specification 8 asks of the bank explorer
@@ -163,217 +133,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
   that one will be late, filed by a member, with its role and the days from the period's
   end to filing. 6,161 filings from 1994. The first table of Milestone 5's filing-behaviour
   study, and the source of the bank explorer's filing history.
-
-### Fixed
-
-- Methodology section 1.1 said a reproduction needs the FFIEC archives; since decision 0054
-  it needs them only to change the quarters covered. Section 9, titled "Validation not yet
-  done", described the validation as built and is retitled for what it leaves open.
-- The overview's headline correlation could read −0.00 for the first frame of its
-  count-up. A frame's timestamp can precede the moment the count starts, and the easing
-  ran a negative elapsed time below zero. Elapsed time is held at zero until it starts.
-- A link to a section of the methodology or an entry of the decision log from another
-  page arrived at the top. Smooth scrolling, set for the whole site, turned the router's
-  jump to the section into an animation across fifteen thousand pixels that the page's own
-  scroll then fought. The site no longer scrolls smoothly, and the router's jump is enough.
-- `int_regulatory_deposit_cost` and `int_regulatory_average_balances` typed the CIK as
-  DOUBLE, because First Republic, Signature and USAA have none and pandas holds a column
-  with gaps as floats. Both now carry it as a nullable integer, and `fct_bank_quarter`
-  joins on integers rather than by an implicit cast. No figure changes.
-- Specification 7.1 said macros covered tag-fallback resolution and cycle windows. Neither
-  has been a macro since decision 0024 moved the panel into a Python model; the statement
-  now says where each lives.
-- On a phone, a test name in the data health page's warnings ran past the screen, having
-  nowhere to break, and figures set in a row of four stacked one to a line. Lists may break
-  a long word, and the figures sit two to a row.
-- On a phone, the bank page's cost chart drew every year label on top of the next, its
-  legend over the top of the axis and its two cycle names into each other. A chart
-  narrower than 480 pixels now takes its own layout, which ECharts applies and removes as
-  the chart is resized: a deeper top margin under the wrapped legend, short cycle names
-  such as 2015–19, and year labels thinned to those that fit.
-- On a phone, the comparison page's slope chart cut the longest bank names off at the
-  frame and the sample figures ran six pixels past the screen. Names are truncated to fit
-  on a narrow chart, with the full name in the tooltip, and the figures wrap.
-
-### Changed
-
-- Milestone 4 is closed (decision 0047). The site deployed to GitHub Pages from `main` on
-  4 November and the README links to it. The bank explorer's filing history moves to
-  Milestone 5, which builds the filing records it reads.
-
-### Fixed
-
-- Three Milestone 3 scripts read their rows without an order, so a rerun on an unchanged
-  warehouse could reorder `error_attribution.csv` and the endpoint list of the restatement
-  audit. Each now orders by filer and period, and two consecutive runs of every Milestone 3
-  script produce identical files. No figure changes.
-- The terminal-filer test now requires an exit event once a member's last periodic report
-  is six months older than the newest, rather than a year. Comerica and Synovus last filed a
-  10-Q for 2025Q3 and merged out in early 2026, and the one-year rule had not yet noticed.
-- The record that Milestone 0 searched each filer's own extension namespace for average
-  deposit balances is withdrawn (decision 0029). The company facts endpoint publishes no
-  extension namespace: the warehouse holds six standard taxonomies and nothing else, and
-  the search read the same payloads. The averaging finding is narrowed to the taxonomies
-  the endpoint publishes, and comments and documents claiming extension concepts are
-  loaded are corrected. No figure changes.
-- An interest-bearing deposit base that does not reconcile to total deposits less
-  non-interest-bearing deposits is passed over for the next route (decision 0027).
-  Santander, Raymond James and Flagstar tag a single deposit line under the aggregate
-  concept, and US Bancorp's excluded large time deposits until 2015Q3, which inflated their
-  costs of deposits by the inverse of the line's share. Every beta outside 0 to 1 is
-  resolved: Santander's fall from 1.453 and 2.941 to 0.240 and 0.548, Raymond James's from
-  1.695 to 0.601 and Flagstar's from 1.295 to 0.647. 104 costs change and no tier does. The
-  cost, derived-quarter and beta plausibility tests fall to 24, 7 and 0 rows, and
-  Santander's 2011 to 2014 fourth-quarter spikes turn out to be the same fault rather than a
-  derivation failure.
-- A fourth quarter that a later filing reports directly is used rather than overwritten by
-  one derived from the fiscal year (decision 0026). BNY Mellon's 10-K tags only domestic
-  deposit expense under the concept its 10-Qs use for the total, so its derived fourth
-  quarters were wrong in all eleven years a reported one exists to check against, and its
-  2023Q4 cost of deposits read −0.57 percent where 3.81 percent is reported. Its test-cycle
-  beta moves from −0.097 to 0.744. Seventeen bank-quarters stop being marked derived and
-  only BNY Mellon's costs change. The cost, derived-quarter and beta plausibility tests
-  fall from 55, 14 and 5 rows to 54, 11 and 4.
-- `fct_deposit_beta.metric_tier` is null where either endpoint is unresolved, as its
-  column description states. DuckDB's `greatest` skips nulls, so Popular's calibration row,
-  which has no start endpoint and no beta, carried tier 1. A test now requires the tier
-  and both endpoint tiers to be present or absent together.
-
-### Changed
-
-- The site is rebuilt as a static React application in place of Evidence 40 (decision
-  0046). It reads the nine exported Parquet files in the browser with hyparquet, decodes
-  each against a typed column spec that refuses a missing column, an empty table, a stray
-  null or a value of the wrong type, and computes every figure in TypeScript. The
-  figures match those the Evidence pages computed in SQL from the same export, and tests
-  hold them to it. The pages are the same four, now with a navigation bar, a hero and
-  stat strip on the overview, a searchable and filterable bank explorer with a card per
-  bank carrying its cost of deposits against the Fed, a table view with sortable columns,
-  bank pages with a zoomable cost chart against the middle half of all banks, a bank
-  selector and links to the previous and next bank, a comparison page that highlights one
-  bank across its charts and rescopes the membership table to any registered sample, and a
-  case study with a contents sidebar. A click on any mark that stands for a bank opens its
-  page. Light and dark themes take their chart colours from a palette checked for
-  colour-blind separation in both. `tests/test_site_data.py` holds the site's loader,
-  rather than its SQL sources, to the exported tables. The site workflow type-checks,
-  lints, checks formatting and runs the site's tests before it builds.
-
-- The README and methodology record Milestone 4 as in progress, with the tables the
-  site reads built and the site not. The specification marks the comparison mart as a
-  Python model (decision 0042). The methodology dates the FFIEC archives by the FFIEC's
-  publication rather than by a load.
-- Milestone 3 is closed (decision 0041). The specification's milestone table records
-  the result and the checks behind it, and section 4 records that USAA's Call Reports
-  are loaded but enter no result. Methodology statements that still described the
-  survivorship comparison and the partial-cycle exclusion as unbuilt, and the
-  deviators' hypotheses as all untested, are corrected.
-- Methodology section 7.6 records the averaging error, its method and its limits, and
-  sections 4.5, 9 and 10 no longer call it unmeasured. Endpoint averaging stays in the
-  metric (decision 0040). Section 10 carries a new finding: Zions's regulatory group is
-  keyed on the certificate its affiliate banks merged into on 31 December 2015, so its
-  Call Report figures to 2015Q4 cover Zions First National Bank alone. The README states the measured
-  error rather than its absence.
-- Methodology statements the validation work had overtaken are corrected: 6.1 no longer says
-  the tag mapping's error is unmeasured, 8.4 gives the derived-quarter test's current count
-  of 7 rather than 11, and section 9 describes the group aggregation as done. The README
-  records the cause of each of the four Call Report disagreements.
-- Santander Holdings USA's 2015Q4 and 2016Q3 deposit steps move from the unexplained list
-  in methodology 8.3 to an explained one: the retrospective combination of its July 2016
-  reorganisation, which restated year-ends but not the quarter-ends beside them. Recorded
-  there rather than as an entity event, since the entity did not change and both its
-  calibration endpoints are on the combined basis (0037).
-- Citigroup's derived 2020Q4 cost of deposits of −0.02 percent, carried in methodology
-  section 10 as probably genuine, is reassessed as a derivation failure. Its annual figure
-  was restated to exclude deposit insurance assessments and its first three quarters were
-  not, so the derived quarter subtracts $870m of assessments it never contained; restored,
-  it is 0.32 percent against 0.28 in the Call Reports. 2019Q4 has the same fault at 26 basis
-  points and was never flagged. Neither is a beta endpoint. Recorded in methodology 8.4 as
-  a failure mode the plausibility band cannot see in general.
-- CI runs `actions/checkout` and `actions/setup-python` at v7, which target Node 24 in
-  place of the deprecated Node 20, on a pinned `ubuntu-24.04` image rather than
-  `ubuntu-latest`.
-- The pre-registered sample rules, constants and assessment move from the persistence script
-  to `marketscope.persistence`, so the headline, its variants and the regulatory check share
-  one definition of the sample, and the rules have unit tests. The persistence output is
-  unchanged.
-- Milestone 2 closed (decision 0033). Flagging individual bank-quarters for entity events
-  moves to Milestone 4 with `fct_bank_quarter`; betas are already flagged.
-- Milestone 2 analysis outputs rerun on the reconciled deposit base. Construct validity now
-  covers 32 filers with no beta excluded as implausible, at -0.356, against -0.358 on the
-  30 plausible betas and -0.409 on all 32 when the test was adopted. Every one-quarter
-  boundary shift in the cycle sensitivity holds at 0.887 or above on plausible betas.
-- Milestone 2 analysis outputs rerun on reported fourth quarters. In the cycle sensitivity,
-  moving the test cycle's end a quarter either way now holds at 0.987 and 0.983 across all
-  filers, where BNY Mellon's derived 2023Q4 had pulled both to about 0.88; the derived
-  test-cycle median beta is 0.583. Construct validity is unchanged at -0.358, because BNY
-  Mellon tags no non-interest-bearing deposit split and was never in its sample.
-- Construct validity reads the test cycle, and the policy rate at each of its ends, from
-  `dim_rate_cycle` rather than pinning the window and averaging the raw FRED table itself.
-  No analysis script from Milestone 2 onward now pins a cycle window. The result is
-  unchanged at -0.358; betas differ only in the sixteenth significant figure, from the
-  order in which averaging and the percentage conversion are applied.
-- Tier coverage measures each filer against the windows in `dim_rate_cycle` rather than its
-  own pinned copy. The calibration cycle is now fourteen quarters rather than fifteen; 44
-  filers still clear the 80 percent floor in it and 37 in both cycles, so the persistence
-  sample is unchanged.
-- Cycle windows are the ones `dim_rate_cycle` derives, adopted as they fall: calibration
-  2015Q4 to 2019Q1 and test 2022Q1 to 2023Q4. The calibration cycle ends a quarter earlier
-  than the 2019Q2 originally pinned, because the quarterly average rate peaks in 2019Q1, so
-  the derivation reproduces the test window but not the calibration window as an earlier
-  entry stated. Milestone 0 scripts keep the windows the gate was measured on.
-- Spearman rank correlation lifted out of the construct validity script into
-  `marketscope.ranking`. Tied values now share the mean of their positions rather than
-  being ranked in input order, and an undefined correlation raises instead of returning
-  zero, which would have read as a finding of no relationship. The construct validity
-  result is unchanged at -0.358, since no betas or shares tie.
-- Deposit expense and non-deposit funding concept lists completed against the full universe
-  and resolved by mutually exclusive category, preferring a filer's own category total over
-  its parts so a filer tagging both is not double counted. Federal Home Loan Bank advances,
-  repurchase agreements and six other funding lines were never subtracted, which inflated
-  implied deposit expense and made complete reconstructions look short. Tier X falls from
-  184 bank-quarters to 71; Valley National is fully recovered and First Horizon goes from 40
-  excluded quarters to 3.
-- Gate criterion G4 is recorded as failed at +0.085 and replaced by a cross-sectional
-  construct-validity test across the universe. Non-interest-bearing deposit share correlates
-  with cumulative beta at Spearman -0.358 over 30 filers, negative as predicted.
-- Deposit balance denominators are genuinely two-point averages. `previous_quarter_end`
-  stepped back from the first of the month rather than the first of the quarter and
-  returned its own argument, so every denominator had been a closing balance while the row
-  recorded `avg_method` as endpoint. G4 falls from +0.108 to +0.085 and no longer passes;
-  the industry benchmark is unchanged because it never used averaging.
-- Universe membership is decided by what a filer reports — total assets, deposits reaching
-  5 percent of assets, interest paid on deposits, and a 10-K rather than a 20-F or 40-F —
-  rather than by SIC code. Screening on the specification's SIC codes lost 8 of the largest
-  50 deposit-taking filers, including Goldman Sachs, Morgan Stanley and Charles Schwab. SIC
-  is retained as a descriptive attribute. SIC 6020 holds no EDGAR entities at all.
-- Filers are ranked on the highest total assets reported across 2015Q4-2023Q4 rather than
-  on a current snapshot, so an institution that stopped filing inside the window is ranked
-  on what it was rather than dropped.
-
-- Cost of deposits is denominated on interest-bearing deposits rather than total deposits,
-  resolved by reported concept, summed domestic and foreign components, or total less a
-  complete non-interest-bearing figure. Tier 1 coverage rises from 8 filers to 11.
-- Numerators reconstructed from component concepts are checked against deposit expense
-  implied by total interest expense less non-deposit funding, and excluded below 80 percent
-  coverage rather than used understated.
-- Filer identity is verified against the submissions endpoint rather than the `entityName`
-  field on company facts, which reports the entity that published a fact rather than the
-  registrant and is unusable as a filer key.
-- Deposit balance denominators are two-point averages of period-end balances throughout.
-  No filer in the sample tags an average deposit balance in any taxonomy, so reported
-  averages are unavailable and the tier hierarchy now distinguishes only the deposit base.
-- Regulatory filings are a coverage source as well as a validation source, since banks
-  operating without a holding company file with their banking regulator and are absent
-  from EDGAR entirely.
-
-### Removed
-
-- First Republic Bank, which has no company facts in EDGAR. Recorded with Signature Bank
-  and Silvergate in `EXCLUDED_FROM_EDGAR` with the reason for each. PacWest Bancorp
-  replaces it as the second terminal filer, covering both cycles.
-
-### Added
-
 - `.github/workflows/site.yml`, which builds the site in strict mode on every change to
   `site/` or `data/site/` and deploys `main` to GitHub Pages.
 - The site, in `site/`, on Evidence 40.1.8 pinned (decision 0045): an overview with the
@@ -706,3 +465,220 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
   taxonomy, how often the fourth quarter resolves, and what quarterly coverage each
   candidate concept achieves across the calibration and test windows.
 - Continuous integration running lint, format, type and test checks.
+
+### Changed
+
+- Specification section 7's architecture diagram shows the pipeline as built: BankFind
+  and the FFIEC extract as sources, the compared export, and the site and dbt
+  documentation it feeds.
+- The README's repository layout lists the analysis and data folders added since Milestone
+  3, and its documentation list links the site's methodology, decision log and warehouse
+  documentation.
+- Each page of the site is its own script, loaded when first opened. ECharts, which is
+  half the code, loads only with a page that draws a chart, so the methodology and the
+  decision log open on about 180 kilobytes compressed rather than 475. `ChartCard` moves
+  out of the shared UI module, which every page imports.
+- Methodology section 12 describes the refresh and its change detection, which it listed as
+  not yet built.
+- Milestone 5 is closed (decision 0053). The README states the filing behaviour result
+  beside the headline and records Milestone 6 as in progress.
+- Milestone 4 is closed (decision 0047). The site deployed to GitHub Pages from `main` on
+  4 November and the README links to it. The bank explorer's filing history moves to
+  Milestone 5, which builds the filing records it reads.
+- The site is rebuilt as a static React application in place of Evidence 40 (decision
+  0046). It reads the nine exported Parquet files in the browser with hyparquet, decodes
+  each against a typed column spec that refuses a missing column, an empty table, a stray
+  null or a value of the wrong type, and computes every figure in TypeScript. The
+  figures match those the Evidence pages computed in SQL from the same export, and tests
+  hold them to it. The pages are the same four, now with a navigation bar, a hero and
+  stat strip on the overview, a searchable and filterable bank explorer with a card per
+  bank carrying its cost of deposits against the Fed, a table view with sortable columns,
+  bank pages with a zoomable cost chart against the middle half of all banks, a bank
+  selector and links to the previous and next bank, a comparison page that highlights one
+  bank across its charts and rescopes the membership table to any registered sample, and a
+  case study with a contents sidebar. A click on any mark that stands for a bank opens its
+  page. Light and dark themes take their chart colours from a palette checked for
+  colour-blind separation in both. `tests/test_site_data.py` holds the site's loader,
+  rather than its SQL sources, to the exported tables. The site workflow type-checks,
+  lints, checks formatting and runs the site's tests before it builds.
+- The README and methodology record Milestone 4 as in progress, with the tables the
+  site reads built and the site not. The specification marks the comparison mart as a
+  Python model (decision 0042). The methodology dates the FFIEC archives by the FFIEC's
+  publication rather than by a load.
+- Milestone 3 is closed (decision 0041). The specification's milestone table records
+  the result and the checks behind it, and section 4 records that USAA's Call Reports
+  are loaded but enter no result. Methodology statements that still described the
+  survivorship comparison and the partial-cycle exclusion as unbuilt, and the
+  deviators' hypotheses as all untested, are corrected.
+- Methodology section 7.6 records the averaging error, its method and its limits, and
+  sections 4.5, 9 and 10 no longer call it unmeasured. Endpoint averaging stays in the
+  metric (decision 0040). Section 10 carries a new finding: Zions's regulatory group is
+  keyed on the certificate its affiliate banks merged into on 31 December 2015, so its
+  Call Report figures to 2015Q4 cover Zions First National Bank alone. The README states the measured
+  error rather than its absence.
+- Methodology statements the validation work had overtaken are corrected: 6.1 no longer says
+  the tag mapping's error is unmeasured, 8.4 gives the derived-quarter test's current count
+  of 7 rather than 11, and section 9 describes the group aggregation as done. The README
+  records the cause of each of the four Call Report disagreements.
+- Santander Holdings USA's 2015Q4 and 2016Q3 deposit steps move from the unexplained list
+  in methodology 8.3 to an explained one: the retrospective combination of its July 2016
+  reorganisation, which restated year-ends but not the quarter-ends beside them. Recorded
+  there rather than as an entity event, since the entity did not change and both its
+  calibration endpoints are on the combined basis (0037).
+- Citigroup's derived 2020Q4 cost of deposits of −0.02 percent, carried in methodology
+  section 10 as probably genuine, is reassessed as a derivation failure. Its annual figure
+  was restated to exclude deposit insurance assessments and its first three quarters were
+  not, so the derived quarter subtracts $870m of assessments it never contained; restored,
+  it is 0.32 percent against 0.28 in the Call Reports. 2019Q4 has the same fault at 26 basis
+  points and was never flagged. Neither is a beta endpoint. Recorded in methodology 8.4 as
+  a failure mode the plausibility band cannot see in general.
+- CI runs `actions/checkout` and `actions/setup-python` at v7, which target Node 24 in
+  place of the deprecated Node 20, on a pinned `ubuntu-24.04` image rather than
+  `ubuntu-latest`.
+- The pre-registered sample rules, constants and assessment move from the persistence script
+  to `marketscope.persistence`, so the headline, its variants and the regulatory check share
+  one definition of the sample, and the rules have unit tests. The persistence output is
+  unchanged.
+- Milestone 2 closed (decision 0033). Flagging individual bank-quarters for entity events
+  moves to Milestone 4 with `fct_bank_quarter`; betas are already flagged.
+- Milestone 2 analysis outputs rerun on the reconciled deposit base. Construct validity now
+  covers 32 filers with no beta excluded as implausible, at -0.356, against -0.358 on the
+  30 plausible betas and -0.409 on all 32 when the test was adopted. Every one-quarter
+  boundary shift in the cycle sensitivity holds at 0.887 or above on plausible betas.
+- Milestone 2 analysis outputs rerun on reported fourth quarters. In the cycle sensitivity,
+  moving the test cycle's end a quarter either way now holds at 0.987 and 0.983 across all
+  filers, where BNY Mellon's derived 2023Q4 had pulled both to about 0.88; the derived
+  test-cycle median beta is 0.583. Construct validity is unchanged at -0.358, because BNY
+  Mellon tags no non-interest-bearing deposit split and was never in its sample.
+- Construct validity reads the test cycle, and the policy rate at each of its ends, from
+  `dim_rate_cycle` rather than pinning the window and averaging the raw FRED table itself.
+  No analysis script from Milestone 2 onward now pins a cycle window. The result is
+  unchanged at -0.358; betas differ only in the sixteenth significant figure, from the
+  order in which averaging and the percentage conversion are applied.
+- Tier coverage measures each filer against the windows in `dim_rate_cycle` rather than its
+  own pinned copy. The calibration cycle is now fourteen quarters rather than fifteen; 44
+  filers still clear the 80 percent floor in it and 37 in both cycles, so the persistence
+  sample is unchanged.
+- Cycle windows are the ones `dim_rate_cycle` derives, adopted as they fall: calibration
+  2015Q4 to 2019Q1 and test 2022Q1 to 2023Q4. The calibration cycle ends a quarter earlier
+  than the 2019Q2 originally pinned, because the quarterly average rate peaks in 2019Q1, so
+  the derivation reproduces the test window but not the calibration window as an earlier
+  entry stated. Milestone 0 scripts keep the windows the gate was measured on.
+- Spearman rank correlation lifted out of the construct validity script into
+  `marketscope.ranking`. Tied values now share the mean of their positions rather than
+  being ranked in input order, and an undefined correlation raises instead of returning
+  zero, which would have read as a finding of no relationship. The construct validity
+  result is unchanged at -0.358, since no betas or shares tie.
+- Deposit expense and non-deposit funding concept lists completed against the full universe
+  and resolved by mutually exclusive category, preferring a filer's own category total over
+  its parts so a filer tagging both is not double counted. Federal Home Loan Bank advances,
+  repurchase agreements and six other funding lines were never subtracted, which inflated
+  implied deposit expense and made complete reconstructions look short. Tier X falls from
+  184 bank-quarters to 71; Valley National is fully recovered and First Horizon goes from 40
+  excluded quarters to 3.
+- Gate criterion G4 is recorded as failed at +0.085 and replaced by a cross-sectional
+  construct-validity test across the universe. Non-interest-bearing deposit share correlates
+  with cumulative beta at Spearman -0.358 over 30 filers, negative as predicted.
+- Deposit balance denominators are genuinely two-point averages. `previous_quarter_end`
+  stepped back from the first of the month rather than the first of the quarter and
+  returned its own argument, so every denominator had been a closing balance while the row
+  recorded `avg_method` as endpoint. G4 falls from +0.108 to +0.085 and no longer passes;
+  the industry benchmark is unchanged because it never used averaging.
+- Universe membership is decided by what a filer reports — total assets, deposits reaching
+  5 percent of assets, interest paid on deposits, and a 10-K rather than a 20-F or 40-F —
+  rather than by SIC code. Screening on the specification's SIC codes lost 8 of the largest
+  50 deposit-taking filers, including Goldman Sachs, Morgan Stanley and Charles Schwab. SIC
+  is retained as a descriptive attribute. SIC 6020 holds no EDGAR entities at all.
+- Filers are ranked on the highest total assets reported across 2015Q4-2023Q4 rather than
+  on a current snapshot, so an institution that stopped filing inside the window is ranked
+  on what it was rather than dropped.
+- Cost of deposits is denominated on interest-bearing deposits rather than total deposits,
+  resolved by reported concept, summed domestic and foreign components, or total less a
+  complete non-interest-bearing figure. Tier 1 coverage rises from 8 filers to 11.
+- Numerators reconstructed from component concepts are checked against deposit expense
+  implied by total interest expense less non-deposit funding, and excluded below 80 percent
+  coverage rather than used understated.
+- Filer identity is verified against the submissions endpoint rather than the `entityName`
+  field on company facts, which reports the entity that published a fact rather than the
+  registrant and is unusable as a filer key.
+- Deposit balance denominators are two-point averages of period-end balances throughout.
+  No filer in the sample tags an average deposit balance in any taxonomy, so reported
+  averages are unavailable and the tier hierarchy now distinguishes only the deposit base.
+- Regulatory filings are a coverage source as well as a validation source, since banks
+  operating without a holding company file with their banking regulator and are absent
+  from EDGAR entirely.
+
+### Removed
+
+- `int_bank_universe` from the specification's model layout. It was never built: the
+  universe arrives as a committed seed and `dim_bank` is the member dimension (decision
+  0051).
+- First Republic Bank, which has no company facts in EDGAR. Recorded with Signature Bank
+  and Silvergate in `EXCLUDED_FROM_EDGAR` with the reason for each. PacWest Bancorp
+  replaces it as the second terminal filer, covering both cycles.
+
+### Fixed
+
+- Methodology section 1.1 said a reproduction needs the FFIEC archives; since decision 0054
+  it needs them only to change the quarters covered. Section 9, titled "Validation not yet
+  done", described the validation as built and is retitled for what it leaves open.
+- The overview's headline correlation could read −0.00 for the first frame of its
+  count-up. A frame's timestamp can precede the moment the count starts, and the easing
+  ran a negative elapsed time below zero. Elapsed time is held at zero until it starts.
+- A link to a section of the methodology or an entry of the decision log from another
+  page arrived at the top. Smooth scrolling, set for the whole site, turned the router's
+  jump to the section into an animation across fifteen thousand pixels that the page's own
+  scroll then fought. The site no longer scrolls smoothly, and the router's jump is enough.
+- `int_regulatory_deposit_cost` and `int_regulatory_average_balances` typed the CIK as
+  DOUBLE, because First Republic, Signature and USAA have none and pandas holds a column
+  with gaps as floats. Both now carry it as a nullable integer, and `fct_bank_quarter`
+  joins on integers rather than by an implicit cast. No figure changes.
+- Specification 7.1 said macros covered tag-fallback resolution and cycle windows. Neither
+  has been a macro since decision 0024 moved the panel into a Python model; the statement
+  now says where each lives.
+- On a phone, a test name in the data health page's warnings ran past the screen, having
+  nowhere to break, and figures set in a row of four stacked one to a line. Lists may break
+  a long word, and the figures sit two to a row.
+- On a phone, the bank page's cost chart drew every year label on top of the next, its
+  legend over the top of the axis and its two cycle names into each other. A chart
+  narrower than 480 pixels now takes its own layout, which ECharts applies and removes as
+  the chart is resized: a deeper top margin under the wrapped legend, short cycle names
+  such as 2015–19, and year labels thinned to those that fit.
+- On a phone, the comparison page's slope chart cut the longest bank names off at the
+  frame and the sample figures ran six pixels past the screen. Names are truncated to fit
+  on a narrow chart, with the full name in the tooltip, and the figures wrap.
+- Three Milestone 3 scripts read their rows without an order, so a rerun on an unchanged
+  warehouse could reorder `error_attribution.csv` and the endpoint list of the restatement
+  audit. Each now orders by filer and period, and two consecutive runs of every Milestone 3
+  script produce identical files. No figure changes.
+- The terminal-filer test now requires an exit event once a member's last periodic report
+  is six months older than the newest, rather than a year. Comerica and Synovus last filed a
+  10-Q for 2025Q3 and merged out in early 2026, and the one-year rule had not yet noticed.
+- The record that Milestone 0 searched each filer's own extension namespace for average
+  deposit balances is withdrawn (decision 0029). The company facts endpoint publishes no
+  extension namespace: the warehouse holds six standard taxonomies and nothing else, and
+  the search read the same payloads. The averaging finding is narrowed to the taxonomies
+  the endpoint publishes, and comments and documents claiming extension concepts are
+  loaded are corrected. No figure changes.
+- An interest-bearing deposit base that does not reconcile to total deposits less
+  non-interest-bearing deposits is passed over for the next route (decision 0027).
+  Santander, Raymond James and Flagstar tag a single deposit line under the aggregate
+  concept, and US Bancorp's excluded large time deposits until 2015Q3, which inflated their
+  costs of deposits by the inverse of the line's share. Every beta outside 0 to 1 is
+  resolved: Santander's fall from 1.453 and 2.941 to 0.240 and 0.548, Raymond James's from
+  1.695 to 0.601 and Flagstar's from 1.295 to 0.647. 104 costs change and no tier does. The
+  cost, derived-quarter and beta plausibility tests fall to 24, 7 and 0 rows, and
+  Santander's 2011 to 2014 fourth-quarter spikes turn out to be the same fault rather than a
+  derivation failure.
+- A fourth quarter that a later filing reports directly is used rather than overwritten by
+  one derived from the fiscal year (decision 0026). BNY Mellon's 10-K tags only domestic
+  deposit expense under the concept its 10-Qs use for the total, so its derived fourth
+  quarters were wrong in all eleven years a reported one exists to check against, and its
+  2023Q4 cost of deposits read −0.57 percent where 3.81 percent is reported. Its test-cycle
+  beta moves from −0.097 to 0.744. Seventeen bank-quarters stop being marked derived and
+  only BNY Mellon's costs change. The cost, derived-quarter and beta plausibility tests
+  fall from 55, 14 and 5 rows to 54, 11 and 4.
+- `fct_deposit_beta.metric_tier` is null where either endpoint is unresolved, as its
+  column description states. DuckDB's `greatest` skips nulls, so Popular's calibration row,
+  which has no start endpoint and no beta, carried tier 1. A test now requires the tier
+  and both endpoint tiers to be present or absent together.
