@@ -51,7 +51,7 @@ select
         when 'sec_registrants' then 'SEC registrant metadata'
         when 'fred_observations' then 'FRED federal funds and Treasury rates'
         when 'fdic_financials' then 'FDIC BankFind Call Report figures'
-        when 'ffiec_call_items' then 'FFIEC bulk Call Report archives'
+        when 'ffiec_call_items' then 'FFIEC Call Report averages and balances'
         when 'universe' then 'Committed universe seed'
     end as description,
     cast(loads.loaded_at as date) as loaded_on,
