@@ -468,6 +468,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Changed
 
+- The README's status lists every page the site now has and says the refresh has yet to
+  run on GitHub and when the data were last loaded.
 - Milestone 6 is recorded as built and held open for its first unattended refresh
   (decision 0056).
 - Specification section 7's architecture diagram shows the pipeline as built: BankFind
