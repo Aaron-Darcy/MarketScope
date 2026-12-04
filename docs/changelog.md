@@ -468,6 +468,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Changed
 
+- Milestone 6 is recorded as built and held open for its first unattended refresh
+  (decision 0056).
 - Specification section 7's architecture diagram shows the pipeline as built: BankFind
   and the FFIEC extract as sources, the compared export, and the site and dbt
   documentation it feeds.
