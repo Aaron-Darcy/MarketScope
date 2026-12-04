@@ -2323,3 +2323,44 @@ reviewing it sees the comparison but not a fresh test run. The SEC user agent an
 are repository secrets. The study's results are computed on the cycles of 2015 to 2023 and
 do not move with a new quarter; what a refresh changes is the latest quarters on the bank
 pages, the filing history, and any figure a restatement touches.
+
+---
+
+## 0056 — Record Milestone 6 as built and hold it open for its first unattended run
+
+**Date** 2026-12-04
+**Status** Accepted
+
+**Context.** Milestone 6 delivers the methodology, the README and the scheduled refresh, and
+exits when an unattended refresh runs green. Each deliverable is built:
+
+- the methodology is current through section 12 and is a page of the site, with the
+  decision log beside it and every citation linked;
+- the README states both results, the layout and how to reproduce and refresh;
+- `python -m marketscope.refresh` loads, builds, checks freshness, exports and compares
+  (0055), and `.github/workflows/refresh.yml` runs it every Monday and proposes a changed
+  export as a pull request;
+- the FFIEC items a rebuild needs are committed (0054), and a warehouse built from them
+  matches one built from the archives.
+
+The refresh has run locally end to end with the load stubbed, and with `--skip-load` and
+`--skip-freshness` on the current warehouse; both left the committed export unchanged. It
+has not run on GitHub. It needs the repository secrets for the SEC user agent and the FRED
+key and the setting that lets Actions open pull requests, and its first run will be the
+first load since 9 September, so the first comparison will be against an export eleven
+weeks old.
+
+**Decision.** Milestone 6 is recorded as built, not passed. It passes on the first scheduled
+or manually dispatched run that ends green, whether it opens a pull request or finds nothing
+changed. A run that fails is diagnosed and recorded here before the milestone closes.
+
+**Alternatives.** Record it as passed on the local runs. The exit condition is an unattended
+run, and a run on a workstation with the load stubbed is neither unattended nor a test of
+the load. Hold back the whole milestone until the run: the methodology and README are
+finished work, and nothing about them depends on the run.
+
+**Consequences.** The first run's comparison is likely to show new quarters in the panel
+and the filing record, since two quarters' 10-Qs have been filed since the last load, and it
+may refuse an export if a restatement has moved the tier mix by more than two points; if it
+does, the refusal is the change detection working and is read before the threshold is
+questioned.
