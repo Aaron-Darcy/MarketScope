@@ -230,7 +230,7 @@ def _report(
     zions = test["beta"].get("Zions Bancorporation, National Association")
     for label, value in (("Ally Financial", ally), ("Zions Bancorporation", zions)):
         lines.append(f"  {label:24} beta {value:.3f}" if pd.notna(value) else f"  {label:24} n/a")
-    if pd.notna(ally) and pd.notna(zions):
+    if ally is not None and zions is not None and pd.notna(ally) and pd.notna(zions):
         margin = float(ally) - float(zions)
         verdict = "PASS" if margin >= G4_MINIMUM_MARGIN else "FAIL"
         lines.append(f"  margin {margin:+.3f}  ({verdict}, threshold {G4_MINIMUM_MARGIN:.2f})")

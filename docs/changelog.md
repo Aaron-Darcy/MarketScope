@@ -623,6 +623,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- CI failed its type check on `analysis/feasibility/deposit_beta.py`. It installs the
+  latest dependencies, and pandas-stubs 3.1.2 types `Series.get` as possibly `None`, which
+  the G4 margin passed to `float`. The missing case is checked explicitly. The other checks
+  and every test pass on CI's versions: pandas 3.1.2, DuckDB 2.0.1, mypy 2.4.1.
 - The data health page called the FFIEC source the bulk archives, which an unattended
   refresh never reads: it loads the committed extract (decision 0054). The source is named
   for what it holds, and the page says its row count depends on which was loaded.
