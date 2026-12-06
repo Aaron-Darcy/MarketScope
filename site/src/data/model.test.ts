@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -18,25 +16,18 @@ import {
   validationSummary,
   type Site,
 } from './model';
-import { readTables } from './parquet';
+import { readExport } from './fixtures';
 import { linearFit } from './stats';
 import type { QuarterRow, Tables } from './tables';
 
-async function readExport(): Promise<Tables> {
-  return readTables(async (table) => {
-    const bytes = await readFile(new URL(`../../../data/site/${table}.parquet`, import.meta.url));
-    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-  });
-}
-
 // The expected figures are those the Evidence site's SQL computed from the same export,
 // and those methodology 6.1 reports, so the port is held to what was already published.
-describe('the committed export', () => {
+describe('the export the documents were written from', () => {
   let tables: Tables;
   let site: Site;
 
   beforeAll(async () => {
-    tables = await readExport();
+    tables = await readExport('as-written');
     site = buildSite(tables);
   });
 
@@ -144,11 +135,25 @@ describe('the committed export', () => {
   });
 });
 
+describe('the committed export', () => {
+  // A refresh replaces it with a later load, so it is held to the model's rules rather than
+  // to any one load's figures.
+  it('decodes and builds into a site', async () => {
+    const site = buildSite(await readExport('committed'));
+    expect(site.banks.length).toBeGreaterThan(0);
+    expect(site.banks.every((bank) => bank.filings.length > 0)).toBe(true);
+    expect(site.results.map((r) => r.sample)).toContain('headline');
+    expect(site.filingPrimary.sample).toBe('any');
+    const quarters = site.policy.map((p) => p.quarter);
+    expect(new Set(quarters).size).toBe(quarters.length);
+  });
+});
+
 describe('inconsistent tables', () => {
   let tables: Tables;
 
   beforeAll(async () => {
-    tables = await readExport();
+    tables = await readExport('as-written');
   });
 
   it('are refused when a bank is missing from a mart', () => {

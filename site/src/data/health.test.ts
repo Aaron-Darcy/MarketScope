@@ -1,10 +1,8 @@
-import { readFile } from 'node:fs/promises';
-
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { coverageByYear, reachGroups, testsByModel, testSummary } from './health';
 import { buildSite, ModelError, type Site } from './model';
-import { readTables } from './parquet';
+import { readExport } from './fixtures';
 import type { TestRow } from './tables';
 
 const TEST: TestRow = {
@@ -45,24 +43,27 @@ describe('coverageByYear', () => {
   });
 });
 
-describe('the committed export', () => {
+describe('the export the documents were written from', () => {
   let site: Site;
 
   beforeAll(async () => {
-    const tables = await readTables(async (table) => {
-      const bytes = await readFile(new URL(`../../../data/site/${table}.parquet`, import.meta.url));
-      return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    });
+    const tables = await readExport('as-written');
     site = buildSite(tables);
   });
 
-  it('counts every calendar bank-quarter once', () => {
+  it('counts every calendar bank-quarter once, in any load', async () => {
+    // Held to the fact table rather than to one load's counts: tier by tier, the coverage
+    // table's totals are the fact table's calendar quarters.
+    const site = buildSite(await readExport('committed'));
     const years = coverageByYear(site.health.coverage);
-    const tier = (t: '1' | '2' | '3' | 'X' | 'none') =>
-      years.reduce((sum, year) => sum + year.counts[t], 0);
-    expect([tier('1'), tier('2'), tier('3'), tier('X'), tier('none')]).toEqual([
-      2312, 485, 181, 71, 92,
-    ]);
+    const published = (tier: '1' | '2' | '3' | 'X' | 'none') =>
+      years.reduce((sum, year) => sum + year.counts[tier], 0);
+    const calendar = site.quarters.filter((q) => /-(03-31|06-30|09-30|12-31)$/.test(q.quarter_end));
+    const facts = (tier: string) =>
+      calendar.filter((q) => (q.metric_tier ?? 'none') === tier).length;
+    for (const tier of ['1', '2', '3', 'X', 'none'] as const) {
+      expect(published(tier)).toBe(facts(tier));
+    }
     expect(years[0]?.year).toBe(2008);
   });
 

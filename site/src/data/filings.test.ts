@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -12,7 +10,7 @@ import {
   verdictLabel,
 } from './filings';
 import { buildSite, ModelError, type Bank, type Site } from './model';
-import { readTables } from './parquet';
+import { readExport } from './fixtures';
 import type { FilingRow, SignalRow } from './tables';
 
 const BASE: FilingRow = {
@@ -116,14 +114,11 @@ describe('filingHistory', () => {
   });
 });
 
-describe('the committed export', () => {
+describe('the export the documents were written from', () => {
   let site: Site;
 
   beforeAll(async () => {
-    const tables = await readTables(async (table) => {
-      const bytes = await readFile(new URL(`../../../data/site/${table}.parquet`, import.meta.url));
-      return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    });
+    const tables = await readExport('as-written');
     site = buildSite(tables);
   });
 

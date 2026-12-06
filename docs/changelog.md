@@ -623,6 +623,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- Merging the first refresh would have failed the site's deploy: seven tests pinned the
+  committed export's figures, and the new load added quarters and restated older ones. The
+  documented figures are now tested against a copy of the export they were read from, and
+  the committed export against the rules any load must meet (decision 0058).
 - The filing behaviour result moved with each load: the first scheduled refresh added a
   quarter to its sample and its p-value went from 0.026 to 0.028. The sample now closes at
   2026Q2, the data the plan was fixed on, and a load ending earlier is refused (decision

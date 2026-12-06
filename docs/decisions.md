@@ -2393,3 +2393,36 @@ a new plan with its own entry, not as a silent extension of this one.
 of deposit balances inside the window could still move it, as they would move any figure
 the warehouse computes; the refresh's comparison would show the change. Filings and signals
 after 2026Q2 appear on the bank pages and in the signal list without entering the result.
+
+---
+
+## 0058 — Test the documented figures against the export they were read from
+
+**Date** 2026-12-06
+**Status** Accepted. Amends 0046.
+
+**Context.** The site's tests held its figures to the committed export: 5,760 filings, 300
+signals, 1,948 bank-quarters compared with Call Reports, the methodology's coverage counts.
+The first scheduled refresh replaced that export with a later load, and seven tests failed
+on it, so merging the refresh would have stopped the site's deploy. Not all of the change
+was new quarters. Two bank-quarters before 2026Q2 resolved for the first time, Santander
+restated three quarters by a fraction of a basis point, and the FDIC revised one 2022Q4 Call
+Report. Restatement is what the data does, so no cut-off date keeps a load's figures fixed.
+
+**Decision.** A copy of the export the methodology and README figures were read from, the
+load of 9 September 2026, is kept under `site/src/data/fixtures/as-written/`, about 300
+kilobytes. Tests that hold the site to a documented figure read that copy. The committed
+export, which each refresh replaces, is tested for what must hold of any load: every table
+decodes against its spec, the site builds from it, and the coverage table reconciles with
+the fact table tier by tier. When the documents are revised to a later load, the copy is
+replaced in the same commit.
+
+**Alternatives.** Update the pinned figures in each refresh's pull request: the refresh is
+unattended, and figures rewritten by the job that produced them test nothing. Drop the
+pinned tests: they caught the port from Evidence computing a figure differently (0046), and
+would catch a page that miscomputes one. Pin to a date cut-off: restatements reach back
+past any date.
+
+**Consequences.** The documents and the site can now disagree, by design, wherever a later
+load restated a figure; the methodology states the load its figures come from. The copy
+duplicates the export once in the repository.
