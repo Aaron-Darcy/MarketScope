@@ -2426,3 +2426,34 @@ past any date.
 **Consequences.** The documents and the site can now disagree, by design, wherever a later
 load restated a figure; the methodology states the load its figures come from. The copy
 duplicates the export once in the repository.
+
+---
+
+## 0059 — Close Milestone 6
+
+**Date** 2026-12-06
+**Status** Accepted
+
+**Context.** Decision 0056 held Milestone 6 open until the refresh ran green unattended on
+GitHub. It has now run three times from `main`, each loading every source, building the
+warehouse, passing the freshness checks and opening a pull request whose comparison
+accepted the new export: 40 bank-quarters and 39 filings added, no table smaller, the tier
+1 share unchanged at 73.6 percent. The first run also found two faults the local runs could
+not: the filing behaviour result moved with the load, fixed by closing its sample (0057),
+and the site's tests pinned one load's figures, so merging a refresh would have stopped the
+deploy, fixed by testing documented figures against the export they came from (0058). CI
+failed once on a newer pandas type stub and was fixed the same day.
+
+**Decision.** Milestone 6 is closed, and with it the project's milestone plan. The
+refresh's pull requests are reviewed and merged by hand, as 0055 intends.
+
+**Alternatives.** Wait for the first scheduled Monday run rather than a dispatched one. The
+workflow and its inputs are the same either way; 0056 named both.
+
+**Consequences.** On the third run's export the persistence result is unchanged and the
+filing behaviour result is 0.533 with a p-value of 0.027, against 0.026 as reported, because
+one quarter inside the closed sample gained a deposit balance in the new load. The
+documents report the load of 9 September and the site the latest merged load; where they
+differ, a restatement is the reason. Carried: the averaging error at 11 groups, the
+unexplained deviators, and the breaches the filing outcome cannot score, as methodology
+sections 6, 8 and 10 describe.

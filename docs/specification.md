@@ -507,7 +507,7 @@ search and filter (decision 0046).
 | 3 | Cycles, rank persistence, survivorship sensitivity, regulatory validation | Headline figure exists and is defensible. **Passed:** Spearman +0.590 across 22 filers, p 0.002, on the plan pre-registered in 6.1; robustness variants +0.534 to +0.629; +0.640 with SVB, First Republic and Signature; tag mapping within 1.1bp of Call Reports at the median; endpoint averaging 0.6bp at the median, headline +0.617 on reported averages (decision 0041) |
 | 4 | Site: overview, bank explorer, comparison, primary case study; `fct_bank_quarter` with entity event flags | Deploys publicly. **Passed:** deployed to GitHub Pages on 4 November 2026 from `main`, four pages reading the committed export; the bank explorer's filing history moves to Milestone 5 (decision 0047) |
 | 5 | Filing behaviour case study, data health page, dbt tests and docs | Tests green, coverage published. **Passed:** filing behaviour shown at 0.533 on the plan of 6.2, with a member interval including 0.5 (decision 0050); data health page published with every test's outcome, coverage by tier and year, freshness and the EDGAR gap; 275 dbt nodes, two warnings by design; every model and column documented and the docs published (decision 0053) |
-| 6 | Methodology, README, scheduled refresh | Unattended refresh runs green. **Built:** methodology published as a page of the site with the decision log, README current, weekly refresh workflow with change detection and the committed FFIEC extract; awaiting its first unattended run (decision 0056) |
+| 6 | Methodology, README, scheduled refresh | Unattended refresh runs green. **Passed:** the weekly refresh ran green on GitHub and proposed its export as a pull request; its first run found and led to the fixes of decisions 0057 and 0058 (decision 0059) |
 
 ### 9.1 Feasibility gate
 
@@ -570,6 +570,7 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-12-06 | Milestone 6 closed: the refresh runs green unattended. See decision 0059. |
 | 2026-12-06 | Section 6.2's sample closes at 2026Q2, the data the plan was fixed on, so a later load cannot move a result computed once. See decision 0057. |
 | 2026-12-04 | Milestone 6 recorded as built and held open until the first unattended refresh runs green. See decision 0056. |
 | 2026-12-02 | Section 7's diagram drawn as built: four sources with the FFIEC extract, the library behind the metric, the compared and committed export, and the site and documentation it feeds. The refresh proposes changes as a pull request (decision 0055). |

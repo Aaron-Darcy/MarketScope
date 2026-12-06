@@ -468,6 +468,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Changed
 
+- Milestone 6 is closed (decision 0059): the refresh ran green on GitHub. The README and
+  methodology say which load their figures come from, and the README no longer gives a
+  load date a merged refresh would make wrong.
 - The README's status lists every page the site now has and says the refresh has yet to
   run on GitHub and when the data were last loaded.
 - Milestone 6 is recorded as built and held open for its first unattended refresh

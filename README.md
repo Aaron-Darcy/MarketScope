@@ -15,19 +15,18 @@ project measures deposit beta for US bank holding companies directly from XBRL f
 data, calibrates it over the 2015–2019 tightening cycle, and tests whether the resulting
 cross-bank ordering holds during the far faster 2022–2023 cycle.
 
-**Status: every milestone built; the last awaits its first unattended run.** The site is
-live at <https://aaron-darcy.github.io/MarketScope/>: an overview, a bank explorer with each
-bank's cost of deposits and filing history, the cross-bank comparison, the persistence and
-filing behaviour case studies, a data health page, the methodology and the decision log,
-with the dbt documentation beside them. Every figure is read from the warehouse through a
-committed export. Cost of deposits is resolved for 3,066 bank-quarters across the largest
-fifty deposit-taking US filers and one pinned terminal filer, each at a stated
-comparability tier, and every member has a tiered beta in both study cycles, with a flag
-where a material acquisition changed the deposit base inside the cycle. Every revision to a
-published value is recorded, and so is every merger, exit and failure, each citing the
-filing that reports it. A weekly refresh is written and tested locally; Milestone 6 closes
-on its first green run on GitHub (decision 0056). The data were last loaded on 9 September
-2026.
+**Status: complete.** Milestone 6 closed on 6 December 2026, when the weekly refresh first
+ran green on GitHub. The site is live at <https://aaron-darcy.github.io/MarketScope/>: an
+overview, a bank explorer with each bank's cost of deposits and filing history, the
+cross-bank comparison, the persistence and filing behaviour case studies, a data health
+page, the methodology and the decision log, with the dbt documentation beside them. Every
+figure is read from the warehouse through a committed export, which a weekly refresh
+proposes to update by pull request. Cost of deposits is resolved for every quarter of the
+largest fifty deposit-taking US filers and one pinned terminal filer, each at a stated
+comparability tier, and every member has a tiered beta in both study cycles. Every revision
+to a published value is recorded, and so is every merger, exit and failure, each citing the
+filing that reports it. The figures below are those of the load of 9 September 2026, as the
+methodology reports them; the data health page gives the date of the load the site shows.
 
 **Headline result, pre-registered before it was computed:** across the 22 filers that meet
 the sample rules, the Spearman correlation between calibration-cycle and test-cycle deposit
