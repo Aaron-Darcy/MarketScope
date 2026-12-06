@@ -42,8 +42,9 @@ jobs:
       - name: Install
         run: npm ci
 
-      # Types, lint, formatting and tests, including the tests that read the committed
-      # export in data/site/ and hold the pages' figures to it (decisions 0044 and 0046).
+      # Types, lint, formatting and tests: the committed export in data/site/ must decode and
+      # build, and the documented figures are held to the export they were read from
+      # (decisions 0044, 0046 and 0058).
       - name: Check
         run: npm run check
 
