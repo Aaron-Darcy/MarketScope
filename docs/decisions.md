@@ -2364,3 +2364,32 @@ and the filing record, since two quarters' 10-Qs have been filed since the last 
 may refuse an export if a restatement has moved the tier mix by more than two points; if it
 does, the refusal is the change detection working and is read before the threshold is
 questioned.
+
+---
+
+## 0057 — Close the filing behaviour sample at the data the plan was fixed on
+
+**Date** 2026-12-06
+**Status** Accepted. Amends 0049.
+
+**Context.** The plan of 0049 runs the sample "to the last quarter whose window closes inside
+the data", and says the result is computed once. Those two statements came apart on the
+first scheduled refresh. Its load reaches 2026Q3, so one more quarter's windows close and
+the sample gained a member-quarter: the primary result's p-value moved from 0.026 to 0.028,
+and each later load would move it again. The README, the methodology and decision 0050
+report 0.026, and the site would have shown a different figure from them.
+
+**Decision.** The sample closes at 2026Q2, the last quarter end the warehouse held when the
+plan was fixed, as `OUTCOMES_TO` in the filing behaviour library. A later load adds signals
+after it, which `mart_filing_signal` lists unscored, and cannot change the result. A load
+that ends before 2026Q2 is refused, since it could not compute the plan at all.
+
+**Alternatives.** Let the result update with each load, as a live figure: a pre-registered
+test recomputed on a growing sample is a sequence of tests, and the first to cross a bar
+could be reported. Re-register the plan each year on the data then held: possible later, as
+a new plan with its own entry, not as a silent extension of this one.
+
+**Consequences.** The result is the one reported on 9 November, and stays so. Restatements
+of deposit balances inside the window could still move it, as they would move any figure
+the warehouse computes; the refresh's comparison would show the change. Filings and signals
+after 2026Q2 appear on the bank pages and in the signal list without entering the result.

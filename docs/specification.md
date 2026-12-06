@@ -343,7 +343,8 @@ deterioration. A member that fails inside the window takes the lowest outcome of
 that leaves by merger or deregistration, or lacks either balance, is excluded.
 
 **Sample.** Every member-quarter from 2009Q3, the first XBRL 10-Qs, to the last quarter
-whose window closes inside the data.
+whose window closes inside the data the plan was fixed on, which ends at 2026Q2 (decision
+0057).
 
 **Statistic.** The probability that a signalled member-quarter's outcome is below an
 unsignalled one's, ties counting half (the area under the ROC curve, 0.5 under no
@@ -569,6 +570,7 @@ baseline and one isolation forest with honest evaluation.
 
 | Date | Change |
 |---|---|
+| 2026-12-06 | Section 6.2's sample closes at 2026Q2, the data the plan was fixed on, so a later load cannot move a result computed once. See decision 0057. |
 | 2026-12-04 | Milestone 6 recorded as built and held open until the first unattended refresh runs green. See decision 0056. |
 | 2026-12-02 | Section 7's diagram drawn as built: four sources with the FFIEC extract, the library behind the metric, the compared and committed export, and the site and documentation it feeds. The refresh proposes changes as a pull request (decision 0055). |
 | 2026-11-28 | Section 8 records the decision log published beside the seven pages. |

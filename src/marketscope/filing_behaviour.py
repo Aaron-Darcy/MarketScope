@@ -29,6 +29,11 @@ SIGNIFICANCE = 0.05
 FIRST_QUARTER = date(2009, 9, 30)
 HORIZON_QUARTERS = 4
 
+# The last quarter end the warehouse held when the plan was fixed. Outcome windows close no
+# later than this, so a later load adds events after it, unscored, rather than recomputing a
+# result the plan says is computed once (decision 0057).
+OUTCOMES_TO = date(2026, 6, 30)
+
 RESTATEMENT_SHARE = 0.01
 RESTATEMENT_TAGS = frozenset({"NetIncomeLoss", "Assets", "StockholdersEquity", "Deposits"})
 RESTATEMENT_FORMS = frozenset({"10-K", "10-Q"})
@@ -392,8 +397,23 @@ def read_inputs(connection: duckdb.DuckDBPyConnection) -> Inputs:
             "select cik, exit_date from dim_bank where exit_type = 'failure'"
         ).fetchall()
     )
-    last_quarter = max(quarter for _, quarter in deposits)
-    return Inputs(reports, revisions, deposits, material, failures, last_quarter)
+    return Inputs(
+        reports,
+        revisions,
+        deposits,
+        material,
+        failures,
+        outcome_cutoff(max(quarter for _, quarter in deposits)),
+    )
+
+
+def outcome_cutoff(latest_quarter: date) -> date:
+    """The quarter end outcome windows close by: the plan's, which the data must reach."""
+    if latest_quarter < OUTCOMES_TO:
+        raise ValueError(
+            f"deposits end at {latest_quarter}, before {OUTCOMES_TO}, where the plan's sample closes"
+        )
+    return OUTCOMES_TO
 
 
 @dataclass(frozen=True)

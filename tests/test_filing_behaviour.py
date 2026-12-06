@@ -18,6 +18,7 @@ from marketscope.filing_behaviour import (
     delay_events,
     excess_delays,
     observations,
+    outcome_cutoff,
     outcomes,
     permutation_p_value,
     quarter_end,
@@ -264,3 +265,13 @@ def test_signal_frame_keeps_unscored_events_and_marks_failures() -> None:
     assert first[["excess_deposit_growth"]].loc[[2]].isna().all().all()
     assert not first.loc[1, "failed_in_window"]
     assert not frame.loc[frame.dated == date(2010, 8, 12), "scored"].any()
+
+
+def test_the_sample_closes_where_the_plan_was_fixed_whatever_the_load_reaches() -> None:
+    assert outcome_cutoff(date(2026, 6, 30)) == date(2026, 6, 30)
+    assert outcome_cutoff(date(2027, 3, 31)) == date(2026, 6, 30)
+
+
+def test_a_load_that_ends_before_the_plan_cannot_compute_it() -> None:
+    with pytest.raises(ValueError, match="before 2026-06-30"):
+        outcome_cutoff(date(2026, 3, 31))

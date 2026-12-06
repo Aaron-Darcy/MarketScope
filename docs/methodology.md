@@ -637,6 +637,11 @@ Three things in EDGAR's record are wrong and are handled explicitly rather than 
 A filing that restates several figures is one event, and a quarter can hold several events,
 so the counts do not add across the columns.
 
+**Closed sample.** Outcome windows close by 2026Q2, the last quarter the warehouse held when
+the plan was fixed. The first scheduled refresh, reaching 2026Q3, would otherwise have added
+a quarter to the sample and moved the p-value to 0.028; later filings are listed as signals
+but not scored (0057).
+
 **Outcome.** The change in log total deposits from the quarter end before the signalled
 quarter to the fourth quarter end after it, less the median change across members over
 the same window. A window in which a material entity event completes is excluded; a

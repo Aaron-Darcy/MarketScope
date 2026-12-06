@@ -623,6 +623,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Newest 
 
 ### Fixed
 
+- The filing behaviour result moved with each load: the first scheduled refresh added a
+  quarter to its sample and its p-value went from 0.026 to 0.028. The sample now closes at
+  2026Q2, the data the plan was fixed on, and a load ending earlier is refused (decision
+  0057).
 - CI failed its type check on `analysis/feasibility/deposit_beta.py`. It installs the
   latest dependencies, and pandas-stubs 3.1.2 types `Series.get` as possibly `None`, which
   the G4 margin passed to `float`. The missing case is checked explicitly. The other checks
